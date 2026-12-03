@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "src/App.tsx"
+        ],
+        "createdAt": "2026-12-02T09:10:12.498Z",
+        "reason": "False positive: the only hit is the flat indigo h1 (text-indigo-600/400), documented in DESIGN.md as the Workbench Indigo primary, no gradient; user kept indigo for build/edit when choosing 'Keep, but tighten' for action colours"
+      }
+    ]
+  }
+}

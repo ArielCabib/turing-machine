@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Custom colors for dark mode */
+/* Colour truth for both themes (see DESIGN.md) */
 @layer base {
   :root {
     --bg-primary: #f9fafb;
@@ -11,8 +11,14 @@
     --accent-color: #4f46e5;
     --accent-hover: #4338ca;
     --tape-bg: #ffffff;
-    --tape-active: #fef3c7;
-    --tape-border: #f59e0b;
+    --tape-active: #fde68a;
+    --tape-border: #d97706;
+    --head-flag: #f59e0b;
+    --head-ink: #111827;
+    --run-color: #2563eb;
+    --run-hover: #1d4ed8;
+    --selection: #c7d2fe;
+    color-scheme: light;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -25,8 +31,91 @@
       --accent-color: #6366f1;
       --accent-hover: #4f46e5;
       --tape-bg: #1f2937;
-      --tape-active: #451a03;
-      --tape-border: #d97706;
+      --tape-active: #78350f;
+      --tape-border: #f59e0b;
+      --selection: #3730a3;
+      color-scheme: dark;
     }
+  }
+
+  /* Browser surfaces follow the palette: a keyboard focus ring in Workbench
+     Indigo everywhere, indigo-tinted selection, an indigo caret. */
+  :focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--selection);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--accent-color);
+  }
+}
+
+/* The head flag glides between cells a little faster than the run steps,
+   with an exponential ease-out; reduced motion makes it jump. */
+.head-glide {
+  transition: transform var(--head-glide, 180ms) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .head-glide {
+    transition: none;
+  }
+}
+
+/* Speed slider: the filled track is drawn inline (App.tsx); the thumb is
+   Run Blue in both themes, ringed in the card colour. */
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--run-color);
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid var(--bg-secondary);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: transform 150ms ease-out;
+}
+
+.slider::-moz-range-thumb {
+  background: var(--run-color);
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid var(--bg-secondary);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: transform 150ms ease-out;
+}
+
+.slider:hover::-webkit-slider-thumb {
+  background: var(--run-hover);
+  transform: scale(1.1);
+}
+
+.slider:hover::-moz-range-thumb {
+  background: var(--run-hover);
+  transform: scale(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Separate rules: one unknown vendor pseudo would void a shared list. */
+  .slider::-webkit-slider-thumb {
+    transition: none;
+  }
+  .slider::-moz-range-thumb {
+    transition: none;
   }
 }
