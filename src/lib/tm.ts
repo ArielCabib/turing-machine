@@ -31,21 +31,34 @@ export interface TMRuntime {
   steps: number;
 }
 
+// Split an input string into tape symbols, one per user-perceived character,
+// so emoji and accented letters stay whole (String.split('') would cut
+// surrogate pairs in half).
+const segmenter =
+  typeof Intl !== 'undefined' && 'Segmenter' in Intl
+    ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+    : null;
+
+export function splitSymbols(input: string): Symbol[] {
+  if (segmenter) return Array.from(segmenter.segment(input), (s) => s.segment);
+  return Array.from(input);
+}
+
 export function createRuntime(spec: TuringMachineSpec, input: string): TMRuntime {
   // Validate that all input characters are in Sigma
-  const inputChars = input.split('');
+  const inputChars = splitSymbols(input);
   for (const char of inputChars) {
     if (!spec.Sigma.has(char)) {
-      throw new Error(`Input character '${char}' is not in the input alphabet Sigma`);
+      throw new Error(`“${char}” isn't in Σ = {${Array.from(spec.Sigma).join(', ')}}`);
     }
   }
 
   // Validate that blank is not in Sigma
   if (spec.Sigma.has(spec.blank)) {
-    throw new Error(`Blank symbol '${spec.blank}' should not be in the input alphabet Sigma`);
+    throw new Error(`The blank symbol “${spec.blank}” must not be in Σ`);
   }
 
-  const tape = input.length ? input.split('') : [spec.blank];
+  const tape = inputChars.length ? inputChars : [spec.blank];
   return { spec, tape, head: 0, state: spec.q0, steps: 0 };
 }
 
