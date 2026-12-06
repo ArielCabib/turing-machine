@@ -2,323 +2,287 @@
 name: Turing Machine Simulator
 description: Build a Turing machine from its formal definition and watch it run.
 colors:
-  workbench-indigo: "#4f46e5"
-  workbench-indigo-deep: "#4338ca"
-  workbench-indigo-night: "#6366f1"
-  heading-indigo-night: "#818cf8"
-  run-blue: "#2563eb"
-  run-blue-deep: "#1d4ed8"
-  advance-green: "#15803d"
-  advance-green-deep: "#166534"
-  halt-red: "#dc2626"
-  halt-red-deep: "#b91c1c"
-  read-head-amber: "#f59e0b"
-  read-head-edge: "#d97706"
-  read-head-wash: "#fde68a"
-  read-head-wash-night: "#78350f"
-  slate-utility: "#4b5563"
-  paper: "#f9fafb"
-  card-white: "#ffffff"
-  ink: "#111827"
-  pencil-gray: "#6b7280"
-  rule-line: "#e5e7eb"
-  field-edge: "#6b7280"
-  control-edge: "#d1d5db"
-  night-page: "#111827"
-  night-card: "#1f2937"
-  night-ink: "#f9fafb"
-  night-pencil: "#9ca3af"
-  night-rule: "#374151"
-  night-field-edge: "#6b7280"
-  night-control-edge: "#4b5563"
+  paper: "#ffffff"
+  paper-tint: "#f4f4f1"
+  ink: "#1a1a1a"
+  ink-soft: "#545454"
+  ink-faint: "#767676"
+  rule-faint: "#dcdcd7"
+  field-edge: "#6b6b6b"
+  link: "#1f4fa8"
+  link-hover: "#163b80"
+  pencil: "#b3261e"
+  accepted: "#2d6a3e"
+  selection: "#cfdcf5"
+  paper-dark: "#161616"
+  paper-tint-dark: "#222221"
+  ink-dark: "#ecebe6"
+  ink-soft-dark: "#b0afa9"
+  ink-faint-dark: "#8f8e89"
+  rule-faint-dark: "#3a3a38"
+  field-edge-dark: "#a3a29c"
+  link-dark: "#93b3ff"
+  link-hover-dark: "#b9cdff"
+  pencil-dark: "#ff7b6f"
+  accepted-dark: "#7fc99b"
+  selection-dark: "#2c3f66"
 typography:
   display:
-    fontFamily: "ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji'"
-    fontSize: "1.875rem"
-    fontWeight: 700
-    lineHeight: 1.2
-  title:
-    fontFamily: "ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.125rem"
+    fontFamily: "STIX Two Text Variable, STIX Two Text, Cambria Math, Georgia, serif"
+    fontSize: "2.15rem"
     fontWeight: 600
-    lineHeight: 1.56
+    lineHeight: 1.25
   tape-symbol:
-    fontFamily: "ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 700
+    fontFamily: "STIX Two Text Variable, STIX Two Text, Cambria Math, Georgia, serif"
+    fontSize: "2.5rem"
+    fontWeight: 400
     lineHeight: 1
+  title:
+    fontFamily: "STIX Two Text Variable, STIX Two Text, Cambria Math, Georgia, serif"
+    fontSize: "1.25rem"
+    fontWeight: 600
+    lineHeight: 1.25
   body:
-    fontFamily: "ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1rem"
+    fontFamily: "STIX Two Text Variable, STIX Two Text, Cambria Math, Georgia, serif"
+    fontSize: "17px"
     fontWeight: 400
-    lineHeight: 1.5
-  label:
-    fontFamily: "ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 500
-    lineHeight: 1.43
+    lineHeight: 1.55
   caption:
-    fontFamily: "ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.75rem"
+    fontFamily: "STIX Two Text Variable, STIX Two Text, Cambria Math, Georgia, serif"
+    fontSize: "0.94rem"
     fontWeight: 400
-    lineHeight: 1.33
+    lineHeight: 1.55
+  wordmark:
+    fontFamily: "STIX Two Text Variable, STIX Two Text, Cambria Math, Georgia, serif"
+    fontSize: "0.94rem"
+    fontWeight: 600
+    letterSpacing: "0.04em"
+    fontFeature: "smcp"
 rounded:
-  none: "0px"
-  sm: "4px"
-  md: "8px"
-  xl: "16px"
+  sm: "2px"
 spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "12px"
-  lg: "16px"
-  xl: "24px"
-  2xl: "32px"
+  measure: "60rem"
+  gutter-sm: "1.25rem"
+  gutter: "2rem"
+  clause: "1rem"
+  section: "2rem"
 components:
   button-primary:
-    backgroundColor: "{colors.workbench-indigo}"
-    textColor: "{colors.card-white}"
-    typography: "{typography.label}"
-    rounded: "{rounded.md}"
-    padding: "12px 24px"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.sm}"
+    padding: "0 1.1rem"
+    height: "2.5rem"
   button-primary-hover:
-    backgroundColor: "{colors.workbench-indigo-deep}"
-  button-run:
-    backgroundColor: "{colors.run-blue}"
-    textColor: "{colors.card-white}"
-    rounded: "{rounded.md}"
-    padding: "12px 24px"
-  button-run-hover:
-    backgroundColor: "{colors.run-blue-deep}"
-  button-advance:
-    backgroundColor: "{colors.advance-green}"
-    textColor: "{colors.card-white}"
-    rounded: "{rounded.md}"
-    padding: "12px 24px"
-  button-advance-hover:
-    backgroundColor: "{colors.advance-green-deep}"
-  button-halt:
-    backgroundColor: "{colors.halt-red}"
-    textColor: "{colors.card-white}"
-    typography: "{typography.label}"
-    rounded: "{rounded.md}"
-    padding: "8px 16px"
-  button-halt-hover:
-    backgroundColor: "{colors.halt-red-deep}"
+    backgroundColor: "{colors.ink-soft}"
+    textColor: "{colors.paper}"
   button-secondary:
-    backgroundColor: "{colors.card-white}"
-    textColor: "{colors.slate-utility}"
-    typography: "{typography.label}"
-    rounded: "{rounded.md}"
-    padding: "8px 16px"
-  chip:
-    backgroundColor: "{colors.card-white}"
+    backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
-    typography: "{typography.label}"
     rounded: "{rounded.sm}"
-    padding: "4px 12px"
-  chip-add:
-    backgroundColor: "{colors.card-white}"
-    textColor: "{colors.pencil-gray}"
-    typography: "{typography.label}"
+    padding: "0 1.1rem"
+    height: "2.5rem"
+  button-secondary-hover:
+    backgroundColor: "{colors.paper-tint}"
+  button-stop:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.pencil}"
     rounded: "{rounded.sm}"
-    padding: "4px 12px"
-  input:
-    backgroundColor: "{colors.card-white}"
+    padding: "0 1.1rem"
+    height: "2.5rem"
+  button-quiet:
+    textColor: "{colors.link}"
+    height: "2rem"
+  button-quiet-hover:
+    textColor: "{colors.link-hover}"
+  field:
+    backgroundColor: "{colors.paper-tint}"
     textColor: "{colors.ink}"
-    typography: "{typography.label}"
     rounded: "{rounded.sm}"
-    padding: "4px 12px"
+    padding: "0.2rem 0.55rem"
+    height: "2.25rem"
   tape-cell:
-    backgroundColor: "{colors.card-white}"
+    backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
     typography: "{typography.tape-symbol}"
-    rounded: "{rounded.none}"
-    size: "48px"
-  tape-cell-active:
-    backgroundColor: "{colors.read-head-wash}"
-    textColor: "{colors.ink}"
-    typography: "{typography.tape-symbol}"
-    rounded: "{rounded.none}"
-    size: "48px"
-  head-flag:
-    backgroundColor: "{colors.read-head-amber}"
+    size: "4.5rem"
+  dialog:
+    backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
     rounded: "{rounded.sm}"
-    padding: "0 10px"
-    height: "28px"
-  card:
-    backgroundColor: "{colors.card-white}"
-    rounded: "{rounded.xl}"
-    padding: "32px"
+    padding: "1.5rem"
+    width: "28rem"
+  toast:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
+    padding: "0.75rem 1.25rem"
+    width: "32rem"
+  toast-error:
+    backgroundColor: "{colors.pencil}"
+    textColor: "{colors.paper}"
 ---
 
 # Design System: Turing Machine Simulator
 
 ## Overview
 
-**Creative North Star: "The Friendly Workbench"**
+**Creative North Star: "Textbook Figure"**
 
-The Turing Machine Simulator is a workbench you lay a machine out on, not a showroom. Each view is a single centred card on a quiet page: the **Builder** holds the formal tuple and the transition list, and the **Simulator** holds the tape. The tone is approachable and a little playful. Emoji act as the icon set, every action has its own colour, and the copy is first-person and friendly. The formal notation (Q, Σ, Γ, δ, □) sits in plain sight, so the friendliness never hides the textbook.
+The machine is set like a figure in the course text. The Builder is the textbook's Definition of a Turing machine with its blanks waiting to be filled; the Simulator is Figure 1, a ruled tape with a red-pencil read-head and a caption that narrates the configuration and the next δ move. Everything is white paper, near-black ink and hairline rules, typeset in one serif that also carries the mathematics.
 
-Density is relaxed: generous card padding, chip-sized fields and plenty of space between groups. The interface is built from stock Tailwind parts (gray neutrals, an indigo accent, the system sans), and its personality comes from three places: the amber read-head on the tape, the colour-means-action buttons and the emoji. Light and dark themes follow the operating system (`prefers-color-scheme`); there is no manual toggle.
+Density is that of a well-set page: a single text block (60rem measure), generous vertical rhythm, and structure drawn with booktabs rules and whitespace rather than boxes. Colour is almost absent. Link blue marks what is clickable and quiet; red pencil marks the head and mistakes; green marks an accepted run. Depth exists only for things that genuinely float above the page: dialogs and the toast.
 
-The CSS custom properties in `src/index.css` hold the colour truth for the page, card, text, border, accent, Run Blue, selection and tape, and set `color-scheme` so native controls and scrollbars follow the theme. Components otherwise use Tailwind palette utilities directly; every Builder field shares one class string (`FIELD_COLORS`).
+It refuses the gray SaaS card with coloured buttons and emoji. Nothing is decorated for its own sake; every mark on the page is something a textbook would print. Light and dark both follow the OS: dark is ink-black paper with warm off-white ink.
 
 **Key Characteristics:**
-- One centred card per view on a pale (or deep slate) page.
-- The tape is the signature: square cells in a row, with an amber head flag naming the state and pointing at the lit head cell.
-- Colour is chosen by what an action means, never for decoration.
-- Emoji are the icon language: one per control, leading the label.
-- Formal symbols are shown verbatim in labels.
-- System sans throughout, with hierarchy carried by weight and size.
+- One face, STIX Two Text, for prose, labels and math alike.
+- States set italic with real subscripts (q₀); symbols upright.
+- Booktabs rules (1.5px heavy, 1px mid); no vertical table rules, no cards.
+- Square tape cells sharing 1.5px ink borders; the head cell circled in red pencil.
+- Numbered captions ("Table 1.", "Figure 1.") that narrate state, not decorate it.
+- Square corners (2px) everywhere a corner shows.
 
 ## Colors
 
-A neutral gray workbench, with indigo for the product's own actions, a small set of colours that each mean one kind of action, and amber reserved for the tape head.
+A monochrome ink-on-paper palette with three small, semantic marks of colour: link blue, red pencil and accepted green.
 
 ### Primary
-- **Workbench Indigo** (`workbench-indigo`): the colour of building and editing. It fills Build Turing Machine, Edit Machine and + Add Transition in both themes, and it is the colour of the page heading (`heading-indigo-night` in dark mode). It hovers to `workbench-indigo-deep`. `workbench-indigo-night` is the dark-theme accent: the keyboard focus ring and the caret.
+- **Ink** (light #1a1a1a, dark #ecebe6): all text, every rule (booktabs and tape borders are drawn in ink), the primary button's fill, the success toast's fill, the speed thumb.
 
 ### Secondary
-- **Run Blue** (`run-blue`): execute and import, used for Run, Load Machine, Choose JSON File, the speed slider's fill and thumb, and the drag-over state of the drop zone.
-- **Advance Green** (`advance-green`, green-700): move forward or commit, used for Step, Save Machine, Save JSON and the success toast. It is green-700 rather than a brighter green so white text clears 4.5:1.
-- **Halt Red** (`halt-red`, red-600): stop or destroy, used for Stop, Clear All Transitions, the × remove controls (red-400 in dark mode), the build-error panel and the error toast.
+- **Link Blue** (light #1f4fa8, dark #93b3ff; hover #163b80 / #b9cdff): links, quiet text actions (Load, Save, Add state, Add transition), the suggested inputs, and the focus outline on every control.
 
 ### Tertiary
-- **Read-Head Amber** (`read-head-amber`): the head flag and its pointer, with Ink text (8.3:1), in both themes. The head cell gets a `read-head-wash` fill (night: `read-head-wash-night`) and a 4px amber edge: `read-head-edge` in light mode (3.2:1 against the white cells) and `read-head-amber` in dark mode (6.8:1). The wash alone can never carry contrast against a white cell, which is why the flag and the edge do the work.
+- **Red Pencil** (light #b3261e, dark #ff7b6f): the read-head (its state label, caret and the 2.5px outline on the head cell), the Stop button, invalid fields, the build-error note, the rejected status line and the error toast. Nothing else.
+- **Accepted Green** (light #2d6a3e, dark #7fc99b): the status line when a run halts in the accept state. Nothing else.
 
 ### Neutral
-- **Paper** (`paper`) / **Night Page** (`night-page`): the page behind the card.
-- **Card White** (`card-white`) / **Night Card** (`night-card`): the card surface and the fill of every field, chip and tape cell.
-- **Ink** (`ink`) / **Night Ink** (`night-ink`): primary text, field values and tape symbols.
-- **Pencil Gray** (`pencil-gray`) / **Night Pencil** (`night-pencil`): helper text, captions, "+ Add" chips and secondary labels.
-- **Rule Line** (`rule-line`) / **Night Rule** (`night-rule`): the borders of transition rows and tape cells, plus the status box.
-- **Field Edge** (`field-edge`) / **Night Field Edge** (`night-field-edge`): the outline of every text field and select. It is the same gray in both themes (4.8:1 on Card White, 3.0:1 on Night Card), so a field's edge clears the 3:1 non-text minimum and reads on a projector.
-- **Control Edge** (`control-edge`) / **Night Control Edge** (`night-control-edge`): the lighter outline of chips, dashed add-controls and outlined buttons. Their labels identify them, so they stay quieter than fields.
-- **Slate Utility** (`slate-utility`): the text of outlined secondary buttons: Cancel, Reset and the promotion footer's external links.
+- **Paper** (light #ffffff, dark #161616): the page, tape cells, dialogs, secondary buttons.
+- **Paper Tint** (light #f4f4f1, dark #222221): the fill of every field (the definition's blanks) and the secondary button's hover.
+- **Soft Ink** (light #545454, dark #b0afa9): captions, ledes, inactive tabs, clause numbers, field placeholders, the speed track, primary hover.
+- **Faint Ink** (light #767676, dark #8f8e89): blank tape symbols, remove (×) controls at rest, disabled button text.
+- **Faint Rule** (light #dcdcd7, dark #3a3a38): the δ table's row dividers, the footer's top rule, disabled button borders.
+- **Field Edge** (light #6b6b6b, dark #a3a29c): the 1.5px bottom rule of a field at rest; it darkens to ink on hover.
+- **Selection** (light #cfdcf5, dark #2c3f66): text selection.
 
 ### Named Rules
-**The Colour-Means-Action Rule.** Pick a button's colour by what it does: indigo builds or edits, blue runs or loads, green steps or saves, red stops or destroys, and gray is secondary or external. A new hue needs a new kind of action. White label text must clear 4.5:1 on every fill in both themes, so fills stay the same shade in dark mode rather than brightening.
+**The Red Pencil Rule.** Red pencil marks the read-head, Stop, and errors (plus the hover of a remove control). It is never decoration, never a heading, never an accent. If something red is neither the head, a mistake, a removal nor stopping a run, it is wrong.
 
-**The Read-Head Rule.** Amber belongs to the tape head and nothing else. When something is amber, the eye should go straight to "this is where the machine is reading".
+**The Ink Is The Rule Rule.** Structural rules (booktabs, tape borders, the top bar's underline, the dialog edge) are drawn in ink, not in a gray. Only the δ table's row dividers and the footer use the faint rule.
 
 ## Typography
 
-**Display Font:** system sans (`ui-sans-serif, system-ui`, which is SF Pro on Apple and Segoe UI on Windows)
-**Body Font:** the same system sans
-**Label/Mono Font:** none distinct; tape symbols use the sans in bold
+**Display Font:** STIX Two Text (self-hosted variable, roman and italic; fallbacks Cambria Math, Georgia, serif)
+**Body Font:** STIX Two Text
+**Label/Mono Font:** none; labels are STIX Two Text, small caps where they name the product.
 
-**Character:** a single native sans and no web fonts. It feels like the user's own machine, loads instantly and renders Σ, Γ, δ and □ reliably. Hierarchy comes from weight (400, 500, 600, 700) more than from size.
+**Character:** A scholarly scientific serif that sets prose and mathematics from one family, so δ, Σ, Γ, q₀ and the surrounding sentences belong to the same page.
 
 ### Hierarchy
-- **Display** (700, 1.5rem on phones, 1.875rem from 640px): the one heading per view ("Turing Machine Builder" / "Turing Machine Simulator"), in Workbench Indigo, led by 🧮.
-- **Title** (600, 1.125rem): modal headings (Load / Save Turing Machine) and the promotion footer's heading (an h2).
-- **Tape Symbol** (700, 1.25rem, centred in a 48px cell): symbols on the tape. The head flag uses the same bold sans at 1rem.
-- **Body** (400, 1rem): status messages, promotion copy and the simulator input.
-- **Label** (500, 0.875rem): field-group labels ("States (Q)", "Transitions (δ)"), button text, chips and field values.
-- **Caption** (400, 0.75rem): sub-labels under Special States (Start / Accept / Reject State, Blank Symbol), plus the Fast / Slow speed labels.
+- **Display** (600, 1.85rem on phones / 2.15rem from 40rem, leading-tight): the machine's title on the Builder and Simulator.
+- **Tape Symbol** (400, 2rem on phones / 2.5rem from 40rem, line-height 1): the symbol in each tape cell.
+- **Title** (600, 1.25rem): dialog titles; the head's state label (italic, pencil); the Simulator's input field (upright, 400, slightly tracked).
+- **Body** (400, 17px root, line-height 1.55): Definition clauses, the tuple line, ledes (max 62ch), status lines, buttons (500).
+- **Caption** (400, 0.94rem, soft ink): captions, the δ table head, dialog field labels, the speed scale. The figure caption runs at body size, centred, max 80ch.
+- **Wordmark** (600, 0.94rem, small caps, 0.04em tracking): "Turing Machine Simulator" in the top bar and the footer's heading.
 
 ### Named Rules
-**The Literal Notation Rule.** Formal symbols appear exactly as the textbook writes them, in the label itself: "Input Alphabet (Σ)", "Transitions (δ)", the □ blank and the × and → in transition rows. Never replace them with icons or paraphrase.
+**The One Face Rule.** STIX Two Text is the only face. No sans, no mono, no system display face; hierarchy comes from size, weight, italics and small caps.
+
+**The Math Is Italic Rule.** State names and variables (Q, q, a, r, D, M, w) are set italic, with trailing digits as real subscripts (q0 renders q₀). Symbols on the tape and in Σ and Γ are upright. Fields follow suit: state fields italic, symbol fields upright.
+
+**The Run-In Caption Rule.** A table or figure is introduced by a semibold ink run-in label ("Table 1.", "Figure 1.", "Definition.") followed by soft-ink prose that says what it shows. The Figure 1 caption states the step count, the state and the symbol read, then the next move; the δ expression is kept on one line.
 
 ## Layout
 
-- **One card per view.** The page is a full-height flex container that centres the card on both axes. The Builder card is up to 896px wide and the Simulator card up to 768px. From 640px up, cards have 32px inner padding inside 16px of outer padding. Below 640px those shrink to 20px and 12px so phone content gets the width. There is 24px between major groups at every size.
-- **Builder grid.** It is one column on phones and switches to two columns at 768px, with a 24px gap: States beside Input Alphabet, and Tape Alphabet beside Special States. Transitions span the full width. From 640px up, the transition list scrolls after 240px; on phones it grows with the page, so there is no nested scroll area.
-- **Transition rows.** From 640px up, each row is one line: state × read → next, write, move, then remove. Below 640px a row splits into two lines, with the input pair (state × read, then remove) above the result (→ next, write, move). The × and → glyphs sit in equal 16px slots so the read and write columns line up.
-- **Action rows.** Build / Load / Save stack full-width below 640px and sit centred in a row above it.
-- **Simulator stack.** Everything is centred: the input, the test-input chips, the tape, the speed control, the Step / Run / Stop row, the state and step readout, then the status box.
-- **Rhythm.** Spacing steps are 4, 8, 12, 16, 24 and 32px. 8px separates items in a group (chips, fields, ×), 12px separates a label from its group, and 24px separates groups.
-- **Wrapping.** Chip rows, test inputs and button rows wrap with `flex-wrap`. The promotion footer's links stack full-width below 640px. The tape scrolls horizontally when it outgrows the card.
-- **Overlays.** Modals are centred, up to 448px wide, on a 50% black scrim. The toast is pinned 16px from the top-right corner.
+One centred text block: `measure` is 60rem wide with 1.25rem gutters, 2rem from 40rem. Pages open with 2.5rem top padding (3.5rem from 40rem): title, then a lede in soft ink, then content.
+
+The top bar is the running head: small-caps wordmark left, Builder / Simulator as text tabs (active tab in ink with a 2px ink underline sitting on the bar's 1px ink bottom rule), file actions at right. On phones the wordmark and actions share the first row and the tabs drop to a full-width second row.
+
+The Definition is an ordered list of seven clauses between heavy rules. Each clause is a grid: a 1.75rem number column, the statement, then its blanks; from 48rem the statement takes a 19rem column and the blanks sit beside it, below that the blanks fall under the statement. Clauses are separated by 1rem of space each way, not by rules. δ is a full-width clause; on phones each δ row wraps into two lines, (q × a) over → (r, b, D), and the table head is hidden.
+
+The Simulator stacks title, lede, the tuple as one line of display math, the input row, the tape figure between heavy rules, the control row (Step, Run/Stop, Reset left; Speed right from 40rem) and an always-mounted status line. The tape scrolls horizontally, centred while it fits, and keeps the head in view.
+
+Breakpoints: 40rem (sm) and 48rem (md). Coarse pointers grow buttons to 2.75rem and icon controls to 2.75rem squares.
 
 ## Elevation & Depth
 
-Inside the card everything is flat. Depth exists only between the card and the page, and between overlays and the card. Fields, chips, rows and tape cells are separated by 1–2px borders, never by shadow.
+The page is flat. Depth belongs only to overlays: the Load and Save dialogs (over a 40% black scrim) and the toast.
 
 ### Shadow Vocabulary
-- **Card lift** (`box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)`): the main view card and modal panels.
-- **Toast lift** (`box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)`): the floating toast.
-- **Thumb nub** (`box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1)`): the speed slider's thumb.
+- **Float** (`box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.22), 0 2px 6px rgb(0 0 0 / 0.08)`): dialogs, with a 1px ink border.
+- **Toast** (`box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.35)`): the toast, which has no border because it is a solid ink or pencil fill.
 
 ### Named Rules
-**The Flat-Inside Rule.** Only the card and the things that float above it (modal, toast) cast shadows. Anything placed on the card is flat and outlined.
+**The Only Overlays Float Rule.** Nothing inside the page casts a shadow. Grouping is done with rules and space; a shadow means "this sits above the page and will go away".
 
 ## Shapes
 
-Shapes come in three radii, plus square corners for the tape:
+Square-cornered: buttons, fields (top corners only, the bottom is the rule), and dialogs use a 2px radius, which reads as a crisp printed edge rather than a rounded tile. The only circle is the speed thumb (14px, ink with a paper ring).
 
-- **Gently curved fields** (4px): inputs, selects, chips, transition rows, the dashed "+ Add" controls and the head flag.
-- **Softened buttons** (8px): every filled or outlined button, the status box, modal panels, the drop zone and the toast.
-- **Rounded card** (16px): the main view card.
-- **Square tape** (0px): tape cells are sharp-cornered squares with 2px borders and a 4px gap, so the tape reads as a strip of discrete cells.
+Lines carry the form. Heavy rules are 1.5px ink, mid rules 1px ink, row dividers 1px faint rule. Tape cells are square (3.5rem, 4.5rem from 40rem) and share 1.5px ink borders by overlapping by their border width, so the tape reads as one drawn strip. The head cell gets a 2.5px pencil outline inset by 1px, drawn over its neighbours' borders. The head's caret is a solid pencil triangle (14px wide, 8px tall).
 
-Dashed borders mean "add something here" or "drop something here": the "+ Add State / Symbol" chips and the file drop zone. Nothing else is dashed.
+Icons are drawn SVG at 1em on a 16-unit grid, 1.5px round-capped strokes in currentColor: only an × (remove, dismiss) and a + (add). The δ table's × and → are mathematical signs set in text.
 
 ## Components
 
 ### Buttons
-Each is a solid, colour-coded block with white label text and an emoji in front where the action has one.
-- **Shape:** softened corners (8px).
-- **Primary (Workbench Indigo):** main actions are 12px × 24px in medium weight (Build Turing Machine). Inline actions are 8px × 16px at label size (Edit Machine, + Add Transition).
-- **Run / Advance / Halt:** the same shapes in Run Blue, Advance Green or Halt Red, chosen per the Colour-Means-Action Rule.
-- **Hover:** one shade deeper (the `-deep` tokens), with `transition-colors`. Fills are identical in both themes.
-- **Secondary (outlined):** a transparent fill with a Control Edge border, Slate Utility text and a Paper hover fill, used for Cancel in modals, Reset in the Simulator and the promotion footer's links.
-- **Inline remove (×):** a Halt Red glyph that deepens on hover, with a faint red tint behind it. The glyph stays small, but the hit area is 32px for a mouse and 44px for touch (`pointer: coarse`). It always has an aria-label that names what it removes. It sits beside each chip and transition row.
-- **Disabled:** 50% opacity, a not-allowed cursor and no hover change. Step and Run are disabled while running, once the machine has halted, and while the input is invalid; Reset is disabled before the first step.
-- **Focus:** every control, field and link shows a 2px Workbench Indigo outline at a 2px offset on keyboard focus (a base-layer `:focus-visible` rule), so the ring sits on the card, not on the fill.
-
-### Chips
-- **Choice chip:** 4px × 12px with a Control Edge border, Card White fill and Ink label. It turns Paper on hover. Used for the example presets and the random test inputs, which use a light gray fill.
-- **Add chip:** the same shape with a dashed border and Pencil Gray text ("+ Add State", "+ Add Symbol").
-
-### Cards / Containers
-- **Corner Style:** rounded card (16px).
-- **Background:** Card White on Paper (Night Card on Night Page).
-- **Shadow Strategy:** Card lift (see Elevation & Depth).
-- **Internal Padding:** 32px, with 24px between groups.
-- **Status box:** sits inside the card with 12px padding, an 8px radius, a Rule Line border and centred body text.
+Plain, square, typographic.
+- **Shape:** square-cornered (2px), 2.5rem tall, 1.1rem side padding, weight 500, 1px ink border.
+- **Primary:** ink fill, paper text; one per view (Build machine, Run, Save). Hover lifts to soft ink. Disabled: paper-tint fill, faint-rule border, faint text.
+- **Secondary:** paper fill, ink text, 1px ink hairline (Step, Reset, Cancel, Choose file). Hover fills with paper tint.
+- **Stop:** the secondary shape with pencil border and text; it replaces Run while a run is going, at the same 5.5rem minimum width.
+- **Quiet:** link-blue text with no box, 2rem tall, an optional drawn + before it (Load, Save, Add state, Add transition). Hover deepens the blue and underlines. "Clear all" is a quiet action in soft ink that turns pencil on hover.
+- **Header Build:** from 40rem the Builder's top bar carries a compact primary Build button (2.25rem tall, 1rem padding).
+- **Focus:** a 2px link-blue outline, offset 2px, on every control.
 
 ### Inputs / Fields
-- **Style:** 1px Field Edge border, Card White fill, Ink text, 4px radius and 4px × 12px padding. Symbol fields are narrow (48px) and centred, and state fields are wider. The simulator's input is a 256px centred field at body size with 8px × 16px padding.
-- **Selects:** transition rows use 64px centred selects for read symbol, write symbol and direction (L / R / S), separated by literal × and → glyphs.
-- **Empty transitions:** with no rows, a Pencil Gray line under the Transitions (δ) heading says what to add and that a state and symbol with no transition rejects.
-- **Stale values:** a select whose value is no longer in its set (a renamed state, a removed symbol) shows it as "❌ q0 (not in Q)" instead of silently displaying the first option.
-- **Formal text:** state and symbol fields turn off autocapitalise, autocorrect and spellcheck, so phones don't turn q0 into Q0.
-- **Focus:** the simulator input and the Save dialog's fields have a 2px Workbench Indigo ring; every other field gets the shared indigo `:focus-visible` outline. The caret is indigo too, and selected text has an indigo tint.
-- **Invalid:** the simulator input turns its border and ring Halt Red, sets `aria-invalid`, and shows a centred red line beneath it: "❌ “x” isn't in Σ = {0, 1}. Remove it or pick a test input." No tape is shown until the input is valid.
+The definition's blanks.
+- **Style:** paper-tint fill, no side or top border, a 1.5px field-edge bottom rule, 2px top corners, 2.25rem tall. State fields italic, symbol fields upright and centred (3rem wide). Placeholders in soft ink, italic.
+- **Hover:** the bottom rule darkens to ink.
+- **Focus:** 2px link-blue outline offset 1px.
+- **Error:** the bottom rule turns pencil (`aria-invalid`), with the message below in pencil.
+- **Select:** the same field with a drawn soft-ink chevron at right.
+- **Simulator input:** the same field, upright, at 1.25rem with slight tracking.
 
-### Signature: The Tape
-The tape is a row of 48px square cells with 2px Rule Line borders, bold centred symbols and 4px gaps. Cells never shrink; a multi-character symbol widens its cell rather than spilling over. Input is split into user-perceived characters, so emoji and accented symbols stay whole. The row is centred while it fits; once it's wider than the card, it scrolls horizontally from its first cell. When the head comes within about 1.5 cells of either edge, the view recentres on it: an instant jump at speeds under 200ms or with reduced motion, otherwise a smooth scroll. The head is drawn as the textbook draws it: an amber flag above the tape, labelled with the current state in bold Ink, with a small amber pointer aimed at the centre of the head cell. The flag glides to each new cell with an exponential ease-out that never takes longer than 180ms or 60% of the step interval, and it jumps instead with reduced motion. The label stays within the tape, so "qAccept" over the first cell is never clipped, while the pointer always marks the exact cell. The head cell itself takes the Read-Head wash and a 4px amber edge (a 2px border plus a 2px outline, so cells never resize and the row never shifts). Beneath the tape, a readout shows "Current State: **q1** • Steps: **12**", with the values in bold Ink. The status box below reports how the run ended: ✅ accepted, ❌ rejected or 🛑 halted. It is a polite live region, so screen readers hear each update.
+### Navigation
+Text tabs in the top bar: soft ink at rest, ink on hover; the current view is ink with a 2px ink underline sitting on the bar's 1px ink rule. No pills, no backgrounds.
 
-### Signature: Speed Control
-A 128px range slider runs from Fast (50ms) on the left to Slow (2000ms) on the right. The filled part of the track is Run Blue, and the 20px round Run Blue thumb has a ring in the card colour and the Thumb nub shadow, deepens and grows to 1.1× on hover (no scale animation with reduced motion). It looks the same in both themes. The current value is shown in milliseconds beside it.
+### Signature: The Tape (Figure 1)
+A figure between a heavy top rule and a heavy bottom rule. Square paper cells in a row, 1.5px ink borders shared; blank symbols in faint ink. Above the head cell, the head marker: the current state set italic semibold in pencil at 1.25rem, over a pencil caret pointing at the cell centre; the head cell itself is outlined in 2.5px pencil. The marker glides between cells in min(180ms, 60% of the step interval) on `cubic-bezier(0.16, 1, 0.3, 1)`, jumps on first placement, and jumps always under reduced motion. Below, the centred caption narrates.
+
+### Signature: The δ Table (Table 1)
+A captioned table between heavy rules, a 1px ink mid rule under a 0.94rem soft-ink head row (State q, Read a, Next r, Write b, Move D), and faint-rule dividers between rows. Each row is a line of select fields with × and → set between them and a remove × at the end. From 40rem the body scrolls past 26rem.
+
+### Speed
+A hairline (1.5px soft-ink) track with a 14px ink thumb ringed in paper, flanked by "fast" and "slow" captions and a tabular ms readout.
+
+### Dialogs
+Paper, 1px ink border, 2px corners, float shadow, 28rem max width, 1.5rem padding, over a 40% black scrim. A 1.25rem semibold title with a drawn × to dismiss; actions right-aligned (secondary Cancel, primary confirm). The Load drop zone is a 1.5px dashed area.
 
 ### Toast
-A toast is pinned to the top right, 320–448px wide, with 16px × 24px padding and an 8px radius. It is filled deep Advance Green (green-700) for success and deep Halt Red (red-600) for errors, uses white text with ✅ or ❌ in front, and has a × to dismiss. Replacing actions (loading a machine, Clear All Transitions) add an Undo button. When the Builder opens on autosaved edits, it says "Restored the edits you hadn't built yet." with an Undo that returns to the last built machine. If the browser refuses to autosave, one error toast says so, once per visit. It closes itself after 3 seconds, or 6 seconds for errors and undoable actions. It sits in a mounted live region so each message is announced.
+Bottom-centred, up to 32rem: paper text on an ink fill for success or a pencil fill for errors, with an underlined Undo when the action can be reversed and a drawn × to dismiss.
 
-### Promotion footer
-The last section of each card: a 1px Rule Line above it, then a centred 🚀 heading (Title, h2), one line of first-person copy and three outlined secondary links (📧 Share Machine, 💡 Suggest Feature, 🔧 Contribute on GitHub). It is not a box or a second card, so it never competes with the view's own action row.
-
-### Build-error panel
-When Build is pressed on a machine that breaks the formal definition, a panel appears above the action row: a 1px light-red border, a faint red fill, dark-red text, an 8px radius and 16px padding. It is headed "❌ Fix these N problems before building:" and lists each problem in formal terms ("Start state “q0” isn't in Q.", "Transitions 1 and 2 both define δ(q0, 0)…"), at most 12 with a count of the rest. It takes focus when it appears and updates live as problems are fixed. Nothing is built or saved until it is empty.
+### Footer
+End matter: a faint rule, a small-caps semibold heading, one caption line, and three plain links in a row.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** put each view in one centred card (16px radius, 32px padding, Card lift) on Paper / Night Page.
-- **Do** pick button colours by meaning: indigo build/edit, blue run/load, green step/save, red stop/destroy, gray secondary/external.
-- **Do** reserve Read-Head Amber for the head: the flag, its pointer and the active tape cell.
-- **Do** lead action labels and status messages with a single emoji (📁 Load, 💾 Save, ✅ / ❌ / 🛑).
-- **Do** show Q, Σ, Γ, δ and □ verbatim in labels and transition rows.
-- **Do** read colours from the `src/index.css` custom properties so both themes follow `prefers-color-scheme`.
-- **Do** use dashed borders only for add or drop affordances.
+- **Do** set every word, label and symbol in STIX Two Text; build hierarchy from size (0.94rem, 17px, 1.25rem, 1.85/2.15rem, 2/2.5rem), weight, italics and small caps.
+- **Do** set state names italic with subscripted digits (q₀) and tape symbols upright.
+- **Do** separate structure with booktabs rules (1.5px heavy, 1px mid, in ink) and whitespace.
+- **Do** introduce a table or figure with a numbered run-in caption that says what it shows, and let the figure caption narrate the current configuration and move.
+- **Do** keep red pencil to the read-head, Stop, errors and removal hovers, and green to an accepted halt.
+- **Do** use one ink-filled primary button per view; everything else is a hairline button or a link-blue quiet action.
+- **Do** draw icons as 1.5px-stroke SVG in currentColor.
+- **Do** let the head marker glide no slower than the run steps, and jump under reduced motion.
 
 ### Don't:
-- **Don't** add decorative hues. The promotion block used to be a purple-to-pink gradient card with purple and pink buttons; that was drift, not precedent.
-- **Don't** set colours as inline hex values with `onMouseEnter` / `onMouseLeave` hovers (the Simulator's Step / Run / Stop buttons used to). Use tokens with `:hover` and `:focus-visible` so dark mode and keyboard users are covered.
-- **Don't** round the tape cells or put shadows on anything inside the card.
-- **Don't** use amber for warnings, highlights or anything other than the read-head.
-- **Don't** mix an icon library with emoji. Emoji are the icon set.
-- **Don't** add a second typeface or web fonts; the system sans is the whole type system.
+- **Don't** put content on cards, tinted panels or shadowed boxes; only dialogs and the toast float.
+- **Don't** draw vertical rules in tables. (The tape's cell borders are the figure, not a table rule.)
+- **Don't** use emoji or glyph-font icons.
+- **Don't** colour buttons by action; Run is ink, Stop is pencil because it halts a run, and no button is green, amber or indigo.
+- **Don't** round corners past 2px or use pill shapes.
+- **Don't** add a second typeface, a monospace for symbols, or a system UI font for labels.
+- **Don't** use red pencil as an accent, heading colour or hover tint for anything that is not removal or an error.

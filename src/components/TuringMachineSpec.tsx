@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { type TuringMachineSpec } from "../lib/tm";
 import {
   saveTuringMachineSpec,
-  getTuringMachineSpec,
+  getStoredMachine,
   getBuilderDraft,
   saveBuilderDraft,
   clearBuilderDraft,
@@ -19,10 +19,20 @@ import {
   type ParsedMachine,
 } from "../lib/tm-spec-io";
 import PromotionSection from "./PromotionSection";
+import { Clause, Icon, RemoveButton, TopBar, type View } from "./Chrome";
+
+export interface MachineMeta {
+  name: string;
+  description: string;
+}
 
 interface TuringMachineSpecProps {
-  // notice: a problem to surface in the Simulator (e.g. storage refused).
-  onBuildMachine: (spec: TuringMachineSpec, notice?: string) => void;
+  // notice: a problem to surface in the Simulator (e.g. storage refused);
+  // name: the machine's name, for the Simulator's heading.
+  onBuildMachine: (spec: TuringMachineSpec, notice?: string, metadata?: MachineMeta) => void;
+  // The machine the Simulator holds now, if any.
+  builtSpec: TuringMachineSpec | null;
+  onShowSimulator: (metadata: MachineMeta) => void;
 }
 
 const DEFAULT_FORM: MachineForm = {
@@ -41,10 +51,6 @@ const DEFAULT_METADATA = {
   description: "Exported from Turing Machine Builder",
 };
 
-// Every editable field: Card White fill, Ink text, Field Edge outline.
-const FIELD_COLORS =
-  "bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border-gray-500";
-
 // States and symbols are case-sensitive formal names: keep phone keyboards
 // from capitalising "q0" or autocorrecting it.
 const FORMAL_TEXT_PROPS = {
@@ -55,34 +61,38 @@ const FORMAL_TEXT_PROPS = {
 } as const;
 
 // The last built machine, or the starter machine if nothing was built yet.
-function loadBuiltForm(): MachineForm {
-  const saved = getTuringMachineSpec();
-  if (!saved) return DEFAULT_FORM;
+function loadBuilt(): { form: MachineForm; metadata: typeof DEFAULT_METADATA } {
+  const saved = getStoredMachine();
+  if (!saved) return { form: DEFAULT_FORM, metadata: DEFAULT_METADATA };
+  const metadata = {
+    name: saved.metadata?.name || DEFAULT_METADATA.name,
+    description: saved.metadata?.description || DEFAULT_METADATA.description,
+  };
   try {
-    return specToForm(saved);
+    return { form: specToForm(saved.spec), metadata };
   } catch {
-    return DEFAULT_FORM;
+    return { form: DEFAULT_FORM, metadata: DEFAULT_METADATA };
   }
 }
 
 // A draft identical to the built machine (and default export details)
 // isn't unsaved work, so it isn't kept or restored.
-function isUnchanged(draft: BuilderDraft, baseline: MachineForm) {
+function isUnchanged(draft: BuilderDraft, baseline: BuilderDraft) {
   return (
-    JSON.stringify(draft.form) === JSON.stringify(baseline) &&
-    draft.metadata.name === DEFAULT_METADATA.name &&
-    draft.metadata.description === DEFAULT_METADATA.description
+    JSON.stringify(draft.form) === JSON.stringify(baseline.form) &&
+    draft.metadata.name === baseline.metadata.name &&
+    draft.metadata.description === baseline.metadata.description
   );
 }
 
 // Open the Builder on unsaved edits if there are any, else the built machine.
 function loadInitialState() {
-  const baseline = loadBuiltForm();
+  const baseline = loadBuilt();
   const draft = getBuilderDraft();
   if (draft && !isUnchanged(draft, baseline)) {
     return { baseline, form: draft.form, metadata: draft.metadata, restored: true };
   }
-  return { baseline, form: baseline, metadata: DEFAULT_METADATA, restored: false };
+  return { baseline, form: baseline.form, metadata: baseline.metadata, restored: false };
 }
 
 // A select whose value is no longer among its options (a renamed state, a
@@ -97,7 +107,7 @@ function optionList(options: string[], value: string, setName: string) {
   if (!options.includes(value)) {
     list.unshift(
       <option key="missing" value={value}>
-        {value === "" ? "(none)" : `❌ ${value} (not in ${setName})`}
+        {value === "" ? "(none)" : `${value} (not in ${setName})`}
       </option>
     );
   }
@@ -149,24 +159,48 @@ function useDialogFocus(
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 
-// Remove control: the × glyph stays small, the hit area grows to 44px on touch.
-function RemoveButton({
-  label,
-  onClick,
+// One set of the tuple (Q, Σ or Γ) as a row of blanks, each removable, with
+// a quiet "Add" at the end. States are set italic, like math; symbols upright.
+function SetBlanks({
+  items,
+  onChange,
+  noun,
+  addLabel,
+  symbols,
 }: {
-  label: string;
-  onClick: () => void;
+  items: string[];
+  onChange: (items: string[]) => void;
+  noun: string;
+  addLabel: string;
+  symbols?: boolean;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      title={label}
-      className="inline-flex shrink-0 items-center justify-center size-8 pointer-coarse:size-11 rounded-lg text-lg leading-none cursor-pointer text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-900/20 transition-colors"
-    >
-      ×
-    </button>
+    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
+      {items.map((item, index) => (
+        <span key={index} className="inline-flex items-center">
+          <input
+            type="text"
+            value={item}
+            onChange={(e) => onChange(items.map((v, i) => (i === index ? e.target.value : v)))}
+            aria-label={`${noun} ${index + 1}`}
+            {...FORMAL_TEXT_PROPS}
+            className={
+              symbols
+                ? "field field-upright w-12 text-center"
+                : "field w-[5.25rem] sm:w-[6.5rem]"
+            }
+          />
+          <RemoveButton
+            label={`Remove ${noun.toLowerCase()} ${item || index + 1}`}
+            onClick={() => onChange(items.filter((_, i) => i !== index))}
+          />
+        </span>
+      ))}
+      <button type="button" className="btn-quiet ms-1" onClick={() => onChange([...items, ""])}>
+        <Icon name="plus" />
+        {addLabel}
+      </button>
+    </div>
   );
 }
 
@@ -178,6 +212,8 @@ type Toast = {
 
 export default function TuringMachineSpecComponent({
   onBuildMachine,
+  builtSpec,
+  onShowSimulator,
 }: TuringMachineSpecProps) {
   // Form state for TM specification: unsaved edits if this browser has
   // them, otherwise the last built machine.
@@ -252,15 +288,19 @@ export default function TuringMachineSpecComponent({
   const draftRef = useRef<BuilderDraft>({ form: formData, metadata: exportMetadata });
   draftRef.current = { form: formData, metadata: exportMetadata };
   const draftWarned = useRef(false);
+  // Set once a build stored the machine, so leaving the Builder doesn't
+  // write the just-built edits back as an unbuilt draft.
+  const built = useRef(false);
   const persistDraftRef = useRef(() => {});
   persistDraftRef.current = () => {
+    if (built.current) return;
     const draft = draftRef.current;
     if (isUnchanged(draft, initial.baseline)) {
       clearBuilderDraft();
     } else if (!saveBuilderDraft(draft) && !draftWarned.current) {
       draftWarned.current = true;
       showToast(
-        "This browser blocked saving, so edits won't survive a reload. Use 💾 Save Machine to keep a copy.",
+        "This browser blocked saving, so edits won't survive a reload. Use Save to keep a copy.",
         "error"
       );
     }
@@ -281,6 +321,7 @@ export default function TuringMachineSpecComponent({
     return () => {
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", onVisibility);
+      flush(); // switching to the Simulator mustn't drop the last 400ms
     };
   }, []);
 
@@ -291,8 +332,8 @@ export default function TuringMachineSpecComponent({
       message: "Restored the edits you hadn't built yet.",
       type: "success",
       undo: () => {
-        setFormData(initial.baseline);
-        setExportMetadata(DEFAULT_METADATA);
+        setFormData(initial.baseline.form);
+        setExportMetadata(initial.baseline.metadata);
         setToast(null);
       },
     });
@@ -350,16 +391,32 @@ export default function TuringMachineSpecComponent({
       return;
     }
     const spec = formToSpec(formData);
-    const saved = saveTuringMachineSpec(spec);
+    const saved = saveTuringMachineSpec(spec, exportMetadata);
     // Built and stored: the draft is no longer unsaved work. If storing
     // failed, keep the draft so the edits still survive a reload.
-    if (saved) clearBuilderDraft();
+    if (saved) {
+      clearBuilderDraft();
+      built.current = true;
+    }
     onBuildMachine(
       spec,
       saved
         ? undefined
-        : "This browser blocked saving, so the machine won't be here after a reload. Use 💾 Save Machine in the Builder to keep a copy."
+        : "This browser blocked saving, so the machine won't be here after a reload. Use Save in the Builder to keep a copy.",
+      exportMetadata
     );
+  };
+
+  // The Simulator tab shows the built machine when the definition still
+  // matches it, and builds the definition first when it doesn't.
+  const showSimulator = () => {
+    const same =
+      builtSpec !== null &&
+      errors.length === 0 &&
+      JSON.stringify(specToJson(formToSpec(formData))) ===
+        JSON.stringify(specToJson(builtSpec));
+    if (same) onShowSimulator(exportMetadata);
+    else buildTuringMachine();
   };
 
   const openLoadModal = () => setShowLoadModal(true);
@@ -539,578 +596,297 @@ export default function TuringMachineSpecComponent({
     }
   };
 
+  const set = <K extends keyof MachineForm>(key: K) => (value: MachineForm[K]) =>
+    setFormData((prev) => ({ ...prev, [key]: value }));
+
+  const title =
+    exportMetadata.name && exportMetadata.name !== DEFAULT_METADATA.name
+      ? exportMetadata.name
+      : "New machine";
+
+  // Column widths shared by the δ table's head and rows.
+  const COL = {
+    state: "min-w-0 flex-1",
+    read: "w-14 sm:w-[4.5rem] shrink-0",
+    sign: "w-5 shrink-0 text-center text-[var(--ink-soft)]",
+    remove: "w-11 sm:w-8 shrink-0 flex justify-end",
+  };
+
   return (
-    <div className="min-h-screen flex items-center justify-center p-3 sm:p-4 bg-gray-50 dark:bg-gray-900">
-      <div className="w-full max-w-4xl shadow-xl rounded-2xl p-5 sm:p-8 space-y-6 bg-white dark:bg-gray-800">
-        <div className="text-center space-y-4">
-          <h1 className="text-2xl sm:text-3xl font-bold text-indigo-600 dark:text-indigo-400">
-            🧮 Turing Machine Builder
-          </h1>
+    <div className="min-h-dvh">
+      <TopBar
+        view="builder"
+        onSelect={(v: View) => v === "simulator" && showSimulator()}
+        actions={
+          <>
+            <button type="button" className="btn-quiet" onClick={openLoadModal}>
+              Load
+            </button>
+            <button type="button" className="btn-quiet" onClick={openSaveModal}>
+              Save
+            </button>
+            <button
+              type="button"
+              onClick={buildTuringMachine}
+              className="btn btn-primary hidden min-h-9 px-4 sm:inline-flex"
+            >
+              Build
+            </button>
+          </>
+        }
+      />
 
-          {/* Example Presets */}
-          <div className="space-y-2">
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Try these examples:
-            </p>
-            <div className="flex flex-wrap justify-center gap-2">
-              <button
-                type="button"
-                onClick={() => loadExample("binary-increment", "Binary Increment")}
-                className="px-3 py-1 text-sm border rounded cursor-pointer border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
-              >
-                Binary Increment +1 (e.g., "101" → "110")
-              </button>
-              <button
-                type="button"
-                onClick={() => loadExample("infinite-loop", "Infinite Loop")}
-                className="px-3 py-1 text-sm border rounded cursor-pointer border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
-              >
-                Infinite Loop (use Stop button!)
-              </button>
-            </div>
-          </div>
-        </div>
+      <main className="measure pt-10 sm:pt-14">
+        <h1 className="text-[1.85rem] sm:text-[2.15rem] leading-tight font-semibold text-balance break-words">
+          {title}
+        </h1>
+        <p className="mt-2 max-w-[62ch] text-[var(--ink-soft)] text-pretty">
+          Fill in the definition, then build the machine to run it on a tape.
+          To start from a worked example, load{" "}
+          <button
+            type="button"
+            className="link"
+            onClick={() => loadExample("binary-increment", "Binary Increment")}
+          >
+            Binary Increment +1
+          </button>{" "}
+          or{" "}
+          <button
+            type="button"
+            className="link"
+            onClick={() => loadExample("infinite-loop", "Infinite Loop")}
+          >
+            Infinite Loop
+          </button>
+          , which never halts.
+        </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* States */}
-          <div className="space-y-3" role="group" aria-labelledby="states-label">
-            <span id="states-label" className="block text-sm font-medium text-gray-900 dark:text-gray-100">
-              States (Q)
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {formData.states.map((state, index) => (
-                <div key={index} className="flex items-center">
-                  <input
-                    type="text"
-                    value={state}
-                    onChange={(e) => {
-                      const newStates = [...formData.states];
-                      newStates[index] = e.target.value;
-                      setFormData((prev) => ({ ...prev, states: newStates }));
-                    }}
-                    aria-label={`State ${index + 1}`}
-                    {...FORMAL_TEXT_PROPS}
-                    className={`px-3 py-1 border rounded text-sm ${FIELD_COLORS}`}
-                  />
-                  <RemoveButton
-                    label={`Remove state ${state || index + 1}`}
-                    onClick={() => {
-                      const newStates = formData.states.filter(
-                        (_, i) => i !== index
-                      );
-                      setFormData((prev) => ({ ...prev, states: newStates }));
-                    }}
-                  />
-                </div>
-              ))}
-              <button
-                type="button"
-                onClick={() =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    states: [...prev.states, ""],
-                  }))
-                }
-                className="px-3 py-1 border border-dashed rounded text-sm cursor-pointer border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400"
-              >
-                + Add State
-              </button>
-            </div>
-          </div>
+        <section aria-labelledby="definition-title" className="mt-10">
+          <p id="definition-title" className="text-pretty">
+            <span className="font-semibold">Definition.</span> A Turing machine
+            is a 7-tuple (<i>Q</i>, Σ, Γ, δ, <i>q</i>
+            <sub>0</sub>, <i>q</i>
+            <sub>accept</sub>, <i>q</i>
+            <sub>reject</sub>), where
+          </p>
 
-          {/* Input Alphabet */}
-          <div className="space-y-3" role="group" aria-labelledby="sigma-label">
-            <span id="sigma-label" className="block text-sm font-medium text-gray-900 dark:text-gray-100">
-              Input Alphabet (Σ)
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {formData.inputAlphabet.map((symbol, index) => (
-                <div key={index} className="flex items-center">
-                  <input
-                    type="text"
-                    value={symbol}
-                    onChange={(e) => {
-                      const newAlphabet = [...formData.inputAlphabet];
-                      newAlphabet[index] = e.target.value;
-                      setFormData((prev) => ({
-                        ...prev,
-                        inputAlphabet: newAlphabet,
-                      }));
-                    }}
-                    aria-label={`Input symbol ${index + 1}`}
-                    {...FORMAL_TEXT_PROPS}
-                    className={`px-3 py-1 border rounded text-sm w-12 text-center ${FIELD_COLORS}`}
-                  />
-                  <RemoveButton
-                    label={`Remove input symbol ${symbol || index + 1}`}
-                    onClick={() => {
-                      const newAlphabet = formData.inputAlphabet.filter(
-                        (_, i) => i !== index
-                      );
-                      setFormData((prev) => ({
-                        ...prev,
-                        inputAlphabet: newAlphabet,
-                      }));
-                    }}
-                  />
-                </div>
-              ))}
-              <button
-                type="button"
-                onClick={() =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    inputAlphabet: [...prev.inputAlphabet, ""],
-                  }))
-                }
-                className="px-3 py-1 border border-dashed rounded text-sm cursor-pointer border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400"
-              >
-                + Add Symbol
-              </button>
-            </div>
-          </div>
+          <ol className="rule-top rule-bottom mt-4 py-3">
+            <Clause n={1} labelId="clause-q" statement={<><i>Q</i> is a finite set of <em>states</em>;</>}>
+              <SetBlanks items={formData.states} onChange={set("states")} noun="State" addLabel="Add state" />
+            </Clause>
 
-          {/* Tape Alphabet */}
-          <div className="space-y-3" role="group" aria-labelledby="gamma-label">
-            <span id="gamma-label" className="block text-sm font-medium text-gray-900 dark:text-gray-100">
-              Tape Alphabet (Γ)
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {formData.tapeAlphabet.map((symbol, index) => (
-                <div key={index} className="flex items-center">
-                  <input
-                    type="text"
-                    value={symbol}
-                    onChange={(e) => {
-                      const newAlphabet = [...formData.tapeAlphabet];
-                      newAlphabet[index] = e.target.value;
-                      setFormData((prev) => ({
-                        ...prev,
-                        tapeAlphabet: newAlphabet,
-                      }));
-                    }}
-                    aria-label={`Tape symbol ${index + 1}`}
-                    {...FORMAL_TEXT_PROPS}
-                    className={`px-3 py-1 border rounded text-sm w-12 text-center ${FIELD_COLORS}`}
-                  />
-                  <RemoveButton
-                    label={`Remove tape symbol ${symbol || index + 1}`}
-                    onClick={() => {
-                      const newAlphabet = formData.tapeAlphabet.filter(
-                        (_, i) => i !== index
-                      );
-                      setFormData((prev) => ({
-                        ...prev,
-                        tapeAlphabet: newAlphabet,
-                      }));
-                    }}
-                  />
-                </div>
-              ))}
-              <button
-                type="button"
-                onClick={() =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    tapeAlphabet: [...prev.tapeAlphabet, ""],
-                  }))
-                }
-                className="px-3 py-1 border border-dashed rounded text-sm cursor-pointer border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400"
-              >
-                + Add Symbol
-              </button>
-            </div>
-          </div>
+            <Clause
+              n={2}
+              labelId="clause-sigma"
+              statement={<>Σ is the <em>input alphabet</em>, not containing the blank symbol;</>}
+            >
+              <SetBlanks
+                items={formData.inputAlphabet}
+                onChange={set("inputAlphabet")}
+                noun="Input symbol"
+                addLabel="Add symbol"
+                symbols
+              />
+            </Clause>
 
-          {/* Special States */}
-          <div className="space-y-3" role="group" aria-labelledby="special-label">
-            <span id="special-label" className="block text-sm font-medium text-gray-900 dark:text-gray-100">
-              Special States
-            </span>
-            <div className="space-y-2">
-              <div>
-                <label htmlFor="start-state" className="block text-xs text-gray-500 dark:text-gray-400">
-                  Start State
-                </label>
-                <select
-                  id="start-state"
-                  value={formData.startState}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      startState: e.target.value,
-                    }))
-                  }
-                  className={`w-full px-3 py-1 border rounded text-sm ${FIELD_COLORS}`}
-                >
-                  {optionList(formData.states, formData.startState, "Q")}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="accept-state" className="block text-xs text-gray-500 dark:text-gray-400">
-                  Accept State
-                </label>
+            <Clause
+              n={3}
+              labelId="clause-gamma"
+              statement={<>Γ is the <em>tape alphabet</em>, where Σ ⊆ Γ and the <em>blank</em> is in Γ;</>}
+            >
+              <SetBlanks
+                items={formData.tapeAlphabet}
+                onChange={set("tapeAlphabet")}
+                noun="Tape symbol"
+                addLabel="Add symbol"
+                symbols
+              />
+              <label className="mt-2.5 flex items-center gap-2.5 text-[var(--ink-soft)]">
+                Blank symbol
                 <input
-                  id="accept-state"
-                  type="text"
-                  value={formData.acceptState}
-                  {...FORMAL_TEXT_PROPS}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      acceptState: e.target.value,
-                    }))
-                  }
-                  className={`w-full px-3 py-1 border rounded text-sm ${FIELD_COLORS}`}
-                />
-              </div>
-              <div>
-                <label htmlFor="reject-state" className="block text-xs text-gray-500 dark:text-gray-400">
-                  Reject State
-                </label>
-                <input
-                  id="reject-state"
-                  type="text"
-                  value={formData.rejectState}
-                  {...FORMAL_TEXT_PROPS}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      rejectState: e.target.value,
-                    }))
-                  }
-                  className={`w-full px-3 py-1 border rounded text-sm ${FIELD_COLORS}`}
-                />
-              </div>
-              <div>
-                <label htmlFor="blank-symbol" className="block text-xs text-gray-500 dark:text-gray-400">
-                  Blank Symbol
-                </label>
-                <input
-                  id="blank-symbol"
                   type="text"
                   value={formData.blankSymbol}
+                  onChange={(e) => set("blankSymbol")(e.target.value)}
                   {...FORMAL_TEXT_PROPS}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      blankSymbol: e.target.value,
-                    }))
-                  }
-                  className={`w-full px-3 py-1 border rounded text-sm ${FIELD_COLORS}`}
+                  className="field field-upright w-12 text-center text-[var(--ink)]"
                 />
-              </div>
-            </div>
-          </div>
-        </div>
+              </label>
+            </Clause>
 
-        {/* Transitions */}
-        <div className="space-y-3" role="group" aria-labelledby="delta-label">
-          <div className="flex flex-wrap justify-between items-center gap-3">
-            <span id="delta-label" className="block text-sm font-medium text-gray-900 dark:text-gray-100">
-              Transitions (δ)
-            </span>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={addTransition}
-                className="px-4 py-2 text-white rounded-lg text-sm cursor-pointer bg-indigo-600 hover:bg-indigo-700 transition-colors"
-              >
-                + Add Transition
-              </button>
-              {formData.transitions.length > 0 && (
-                <button
-                  type="button"
-                  onClick={clearAllTransitions}
-                  className="px-4 py-2 text-white rounded-lg text-sm cursor-pointer bg-red-600 hover:bg-red-700 transition-colors"
-                >
-                  Clear All Transitions
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Phones: two lines, (state × read) over → (next, write, move).
-              sm and up: the original single line. */}
-          {formData.transitions.length === 0 && (
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              No transitions yet. Add one for each state and symbol the machine
-              should react to. A state and symbol with no transition rejects.
-            </p>
-          )}
-          <div className="space-y-2 sm:max-h-60 sm:overflow-y-auto">
-            {formData.transitions.map((transition, index) => (
-              <div
-                key={index}
-                className="flex flex-col gap-2 p-3 border rounded sm:flex-row sm:items-center"
-                style={{ borderColor: "var(--border-color)" }}
-              >
-                <div className="flex items-center gap-2 sm:contents">
-                  <select
-                    value={transition.fromState}
-                    onChange={(e) =>
-                      updateTransition(index, "fromState", e.target.value)
-                    }
-                    aria-label={`Transition ${index + 1}: current state`}
-                    className={`min-w-0 flex-1 sm:flex-none px-2 py-1 border rounded text-sm ${FIELD_COLORS}`}
-                  >
-                    {optionList(formData.states, transition.fromState, "Q")}
-                  </select>
-
-                  <span className="w-4 shrink-0 text-center text-gray-500" aria-hidden="true">×</span>
-
-                  <select
-                    value={transition.readSymbol}
-                    onChange={(e) =>
-                      updateTransition(index, "readSymbol", e.target.value)
-                    }
-                    aria-label={`Transition ${index + 1}: read symbol`}
-                    className={`w-16 shrink-0 px-2 py-1 border rounded text-sm text-center ${FIELD_COLORS}`}
-                  >
-                    {optionList(formData.tapeAlphabet, transition.readSymbol, "Γ")}
-                  </select>
-
-                  <div className="flex w-16 shrink-0 justify-end sm:w-auto sm:order-last">
-                    <RemoveButton
-                      label={`Remove transition ${index + 1}`}
-                      onClick={() => removeTransition(index)}
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 sm:contents">
-                  <span className="w-4 shrink-0 text-center text-gray-500" aria-hidden="true">→</span>
-
-                  <select
-                    value={transition.toState}
-                    onChange={(e) =>
-                      updateTransition(index, "toState", e.target.value)
-                    }
-                    aria-label={`Transition ${index + 1}: next state`}
-                    className={`min-w-0 flex-1 sm:flex-none px-2 py-1 border rounded text-sm ${FIELD_COLORS}`}
-                  >
-                    {optionList(formData.states, transition.toState, "Q")}
-                  </select>
-
-                  <select
-                    value={transition.writeSymbol}
-                    onChange={(e) =>
-                      updateTransition(index, "writeSymbol", e.target.value)
-                    }
-                    aria-label={`Transition ${index + 1}: write symbol`}
-                    className={`w-16 shrink-0 px-2 py-1 border rounded text-sm text-center ${FIELD_COLORS}`}
-                  >
-                    {optionList(formData.tapeAlphabet, transition.writeSymbol, "Γ")}
-                  </select>
-
-                  <select
-                    value={transition.direction}
-                    onChange={(e) =>
-                      updateTransition(index, "direction", e.target.value)
-                    }
-                    aria-label={`Transition ${index + 1}: move direction`}
-                    className={`w-16 shrink-0 px-2 py-1 border rounded text-sm text-center ${FIELD_COLORS}`}
-                  >
-                    <option value="L">L</option>
-                    <option value="R">R</option>
-                    <option value="S">S</option>
-                  </select>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Load Modal */}
-        {showLoadModal && (
-          <div
-            className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-            onClick={cancelLoad}
-          >
-            <div
-              ref={loadDialogRef}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="load-dialog-title"
-              className="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-md max-h-full overflow-y-auto"
-              onClick={(e) => e.stopPropagation()}
+            <Clause
+              n={4}
+              wide
+              labelId="clause-delta"
+              statement={
+                <>
+                  δ : <i>Q</i> × Γ → <i>Q</i> × Γ × {"{"}L, R, S{"}"} is the{" "}
+                  <em>transition function</em>, given in Table 1;
+                </>
+              }
             >
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <h3
-                    id="load-dialog-title"
-                    className="text-lg font-semibold text-gray-900 dark:text-gray-100"
-                  >
-                    Load Turing Machine
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={cancelLoad}
-                    aria-label="Close"
-                    className="inline-flex items-center justify-center size-8 pointer-coarse:size-11 rounded-lg cursor-pointer text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-300 dark:hover:bg-gray-700"
-                  >
-                    ✕
-                  </button>
-                </div>
-
+              <p id="delta-caption" className="caption mt-1 mb-2 text-pretty">
+                <span className="font-semibold text-[var(--ink)]">Table 1.</span>{" "}
+                δ(<i>q</i>, <i>a</i>) = (<i>r</i>, <i>b</i>, <i>D</i>): in state{" "}
+                <i>q</i> reading <i>a</i>, write <i>b</i>, move <i>D</i> and go to{" "}
+                <i>r</i>. A pair with no row rejects.
+              </p>
+              <div role="group" aria-labelledby="delta-caption" className="rule-top rule-bottom">
                 <div
-                  className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
-                    isDragOver
-                      ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-                      : "border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
-                  }`}
-                  onDragOver={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                  onDrop={handleDrop}
-                >
-                  <div className="text-6xl mb-4" aria-hidden="true">📁</div>
-                  <p className="text-gray-600 dark:text-gray-400 mb-4">
-                    {isDragOver
-                      ? "Drop your JSON file here..."
-                      : "Drag and drop a JSON file here, or click to browse"}
-                  </p>
-                  <button
-                    type="button"
-                    data-autofocus
-                    onClick={triggerFileLoad}
-                    className="px-6 py-3 text-white rounded-lg font-medium cursor-pointer bg-blue-600 hover:bg-blue-700 transition-colors"
-                  >
-                    Choose JSON File
-                  </button>
-                </div>
-
-                <div className="flex justify-end gap-3 pt-4">
-                  <button
-                    type="button"
-                    onClick={cancelLoad}
-                    className="px-4 py-2 text-gray-600 dark:text-gray-400 rounded-lg text-sm cursor-pointer border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                  >
-                    Cancel
-                  </button>
-                </div>
-
-                {/* Hidden file input */}
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".json,application/json"
-                  onChange={handleFileLoad}
-                  className="hidden"
-                  tabIndex={-1}
                   aria-hidden="true"
-                />
+                  className="rule-mid hidden sm:flex items-center gap-2 py-1.5 text-[0.94rem] text-[var(--ink-soft)]"
+                >
+                  <span className={COL.state}>State <i>q</i></span>
+                  <span className={COL.sign} />
+                  <span className={COL.read}>Read <i>a</i></span>
+                  <span className={COL.sign} />
+                  <span className={COL.state}>Next <i>r</i></span>
+                  <span className={COL.read}>Write <i>b</i></span>
+                  <span className={COL.read}>Move <i>D</i></span>
+                  <span className={COL.remove} />
+                </div>
+
+                {formData.transitions.length === 0 && (
+                  <p className="py-4 text-[var(--ink-soft)] text-pretty">
+                    No transitions yet. Add a row for each state and symbol the
+                    machine should react to.
+                  </p>
+                )}
+
+                <div className="divide-y divide-[var(--rule-faint)] sm:max-h-[26rem] sm:overflow-y-auto">
+                  {formData.transitions.map((t, index) => (
+                    // Phones: two lines, (q × a) over → (r, b, D).
+                    <div key={index} className="flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center">
+                      <div className="flex items-center gap-2 sm:contents">
+                        <select
+                          value={t.fromState}
+                          onChange={(e) => updateTransition(index, "fromState", e.target.value)}
+                          aria-label={`Transition ${index + 1}: current state`}
+                          className={`field ${COL.state}`}
+                        >
+                          {optionList(formData.states, t.fromState, "Q")}
+                        </select>
+                        <span className={COL.sign} aria-hidden="true">×</span>
+                        <select
+                          value={t.readSymbol}
+                          onChange={(e) => updateTransition(index, "readSymbol", e.target.value)}
+                          aria-label={`Transition ${index + 1}: read symbol`}
+                          className={`field field-upright ${COL.read}`}
+                        >
+                          {optionList(formData.tapeAlphabet, t.readSymbol, "Γ")}
+                        </select>
+                        <div className={`${COL.remove} sm:order-last`}>
+                          <RemoveButton
+                            label={`Remove transition ${index + 1}`}
+                            onClick={() => removeTransition(index)}
+                          />
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 sm:contents">
+                        <span className={COL.sign} aria-hidden="true">→</span>
+                        <select
+                          value={t.toState}
+                          onChange={(e) => updateTransition(index, "toState", e.target.value)}
+                          aria-label={`Transition ${index + 1}: next state`}
+                          className={`field ${COL.state}`}
+                        >
+                          {optionList(formData.states, t.toState, "Q")}
+                        </select>
+                        <select
+                          value={t.writeSymbol}
+                          onChange={(e) => updateTransition(index, "writeSymbol", e.target.value)}
+                          aria-label={`Transition ${index + 1}: write symbol`}
+                          className={`field field-upright ${COL.read}`}
+                        >
+                          {optionList(formData.tapeAlphabet, t.writeSymbol, "Γ")}
+                        </select>
+                        <select
+                          value={t.direction}
+                          onChange={(e) => updateTransition(index, "direction", e.target.value)}
+                          aria-label={`Transition ${index + 1}: move direction`}
+                          className={`field field-upright ${COL.read}`}
+                        >
+                          <option value="L">L</option>
+                          <option value="R">R</option>
+                          <option value="S">S</option>
+                        </select>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          </div>
-        )}
+              <div className="mt-2 flex flex-wrap items-center gap-x-6">
+                <button type="button" className="btn-quiet" onClick={addTransition}>
+                  <Icon name="plus" />
+                  Add transition
+                </button>
+                {formData.transitions.length > 0 && (
+                  <button
+                    type="button"
+                    className="btn-quiet !text-[var(--ink-soft)] hover:!text-[var(--pencil)]"
+                    onClick={clearAllTransitions}
+                  >
+                    Clear all
+                  </button>
+                )}
+              </div>
+            </Clause>
 
-        {/* Save Modal */}
-        {showSaveModal && (
-          <div
-            className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-            onClick={cancelSave}
-          >
-            <div
-              ref={saveDialogRef}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="save-dialog-title"
-              className="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-md max-h-full overflow-y-auto"
-              onClick={(e) => e.stopPropagation()}
+            <Clause
+              n={5}
+              labelId="clause-start"
+              statement={<><i>q</i><sub>0</sub> ∈ <i>Q</i> is the <em>start state</em>;</>}
             >
-              {/* A form, so Enter in either field saves */}
-              <form
-                className="space-y-4"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  performDownload();
-                }}
+              <select
+                id="start-state"
+                aria-labelledby="clause-start"
+                value={formData.startState}
+                onChange={(e) => set("startState")(e.target.value)}
+                className="field w-full max-w-[13rem]"
               >
-                <div className="flex justify-between items-center">
-                  <h3
-                    id="save-dialog-title"
-                    className="text-lg font-semibold text-gray-900 dark:text-gray-100"
-                  >
-                    Save Turing Machine
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={cancelSave}
-                    aria-label="Close"
-                    className="inline-flex items-center justify-center size-8 pointer-coarse:size-11 rounded-lg cursor-pointer text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-300 dark:hover:bg-gray-700"
-                  >
-                    ✕
-                  </button>
-                </div>
+                {optionList(formData.states, formData.startState, "Q")}
+              </select>
+            </Clause>
 
-                <div className="space-y-4">
-                  <div>
-                    <label
-                      htmlFor="export-name"
-                      className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-                    >
-                      Machine Name
-                    </label>
-                    <input
-                      id="export-name"
-                      type="text"
-                      value={exportMetadata.name}
-                      maxLength={200}
-                      onChange={(e) =>
-                        setExportMetadata((prev) => ({
-                          ...prev,
-                          name: e.target.value,
-                        }))
-                      }
-                      className={`w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${FIELD_COLORS}`}
-                      placeholder="Enter machine name"
-                      autoFocus
-                    />
-                  </div>
+            <Clause
+              n={6}
+              labelId="clause-accept"
+              statement={<><i>q</i><sub>accept</sub> ∈ <i>Q</i> is the <em>accept state</em>; and</>}
+            >
+              <input
+                id="accept-state"
+                type="text"
+                aria-labelledby="clause-accept"
+                value={formData.acceptState}
+                {...FORMAL_TEXT_PROPS}
+                onChange={(e) => set("acceptState")(e.target.value)}
+                className="field w-full max-w-[13rem]"
+              />
+            </Clause>
 
-                  <div>
-                    <label
-                      htmlFor="export-description"
-                      className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-                    >
-                      Description
-                    </label>
-                    <input
-                      id="export-description"
-                      type="text"
-                      value={exportMetadata.description}
-                      maxLength={1000}
-                      onChange={(e) =>
-                        setExportMetadata((prev) => ({
-                          ...prev,
-                          description: e.target.value,
-                        }))
-                      }
-                      className={`w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${FIELD_COLORS}`}
-                      placeholder="Enter description"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex justify-end gap-3 pt-4">
-                  <button
-                    type="button"
-                    onClick={cancelSave}
-                    className="px-4 py-2 text-gray-600 dark:text-gray-400 rounded-lg text-sm cursor-pointer border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-4 py-2 text-white rounded-lg text-sm cursor-pointer bg-green-700 hover:bg-green-800 transition-colors"
-                  >
-                    💾 Save JSON
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
+            <Clause
+              n={7}
+              labelId="clause-reject"
+              statement={
+                <>
+                  <i>q</i><sub>reject</sub> ∈ <i>Q</i> is the <em>reject state</em>, where{" "}
+                  <span className="whitespace-nowrap">
+                    <i>q</i><sub>reject</sub> ≠ <i>q</i><sub>accept</sub>.
+                  </span>
+                </>
+              }
+            >
+              <input
+                id="reject-state"
+                type="text"
+                aria-labelledby="clause-reject"
+                value={formData.rejectState}
+                {...FORMAL_TEXT_PROPS}
+                onChange={(e) => set("rejectState")(e.target.value)}
+                className="field w-full max-w-[13rem]"
+              />
+            </Clause>
+          </ol>
+        </section>
 
         {/* Build blockers: shown after a Build attempt, updated live as fixed */}
         {showErrors && errors.length > 0 && (
@@ -1119,87 +895,199 @@ export default function TuringMachineSpecComponent({
             tabIndex={-1}
             role="alert"
             aria-labelledby="build-errors-title"
-            className="rounded-lg border p-4 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"
+            className="mt-8 border border-[var(--pencil)] rounded-[2px] px-5 py-4 focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--pencil)]"
           >
-            <p id="build-errors-title" className="font-semibold mb-2">
-              ❌ Fix {errors.length === 1 ? "this" : `these ${errors.length} problems`} before building:
+            <p id="build-errors-title" className="font-semibold text-[var(--pencil)]">
+              Fix {errors.length === 1 ? "this" : `these ${errors.length} problems`} before building:
             </p>
-            <ul className="list-disc ps-5 space-y-1 break-words">
+            <ul className="mt-2 list-disc space-y-1 ps-5 break-words marker:text-[var(--pencil)]">
               {errors.slice(0, 12).map((error, i) => (
                 <li key={i}>{error}</li>
               ))}
             </ul>
-            {errors.length > 12 && (
-              <p className="mt-2">…and {errors.length - 12} more.</p>
-            )}
+            {errors.length > 12 && <p className="mt-2">…and {errors.length - 12} more.</p>}
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row sm:justify-center gap-3 sm:gap-4">
-          <button
-            type="button"
-            onClick={buildTuringMachine}
-            className="px-6 py-3 text-white rounded-lg font-medium cursor-pointer bg-indigo-600 hover:bg-indigo-700 transition-colors"
-          >
-            Build Turing Machine
+        <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <button type="button" onClick={buildTuringMachine} className="btn btn-primary min-h-11 px-6">
+            Build machine
           </button>
-          <button
-            type="button"
-            onClick={openLoadModal}
-            className="px-6 py-3 text-white rounded-lg font-medium cursor-pointer bg-blue-600 hover:bg-blue-700 transition-colors"
-          >
-            📁 Load Machine
-          </button>
-          <button
-            type="button"
-            onClick={openSaveModal}
-            className="px-6 py-3 text-white rounded-lg font-medium cursor-pointer bg-green-700 hover:bg-green-800 transition-colors"
-          >
-            💾 Save Machine
-          </button>
+          <p className="caption">Building saves it in this browser and opens the Simulator.</p>
         </div>
 
         <PromotionSection />
+      </main>
 
-        {/* Toast Notification: the live region stays mounted so screen
-            readers announce each new message. */}
+      {/* Load dialog */}
+      {showLoadModal && (
         <div
-          aria-live="polite"
-          className="pointer-events-none fixed top-4 inset-x-4 sm:left-auto sm:right-4 z-50 flex justify-end"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={cancelLoad}
         >
-          {toast && (
-            <div
-              role={toast.type === "error" ? "alert" : "status"}
-              className={`pointer-events-auto px-5 py-4 rounded-lg shadow-lg flex items-center gap-3 w-full sm:w-auto sm:min-w-80 max-w-md text-white ${
-                toast.type === "success" ? "bg-green-700" : "bg-red-600"
-              }`}
-            >
-              <div className="text-xl" aria-hidden="true">
-                {toast.type === "success" ? "✅" : "❌"}
-              </div>
-              <p className="flex-1 min-w-0 font-medium break-words">
-                {toast.message}
-              </p>
-              {toast.undo && (
-                <button
-                  type="button"
-                  onClick={toast.undo}
-                  className="shrink-0 px-3 py-1 rounded-md font-semibold cursor-pointer bg-white/15 hover:bg-white/25"
-                >
-                  Undo
-                </button>
-              )}
+          <div
+            ref={loadDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="load-dialog-title"
+            className="float w-full max-w-md max-h-full overflow-y-auto p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <h2 id="load-dialog-title" className="text-[1.25rem] font-semibold">
+                Load a machine
+              </h2>
               <button
                 type="button"
-                onClick={hideToast}
-                aria-label="Dismiss"
-                className="shrink-0 inline-flex items-center justify-center size-8 rounded-md cursor-pointer text-white/90 hover:text-white hover:bg-white/15"
+                onClick={cancelLoad}
+                aria-label="Close"
+                className="inline-flex size-8 pointer-coarse:size-11 items-center justify-center rounded-[2px] cursor-pointer text-[var(--ink-soft)] hover:text-[var(--ink)]"
               >
-                ✕
+                <Icon name="x" className="text-lg" />
               </button>
             </div>
-          )}
+            <div
+              className={`mt-4 border-[1.5px] border-dashed rounded-[2px] px-6 py-8 text-center transition-colors ${
+                isDragOver
+                  ? "border-[var(--link)] bg-[var(--selection)]/40"
+                  : "border-[var(--field-edge)]"
+              }`}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+            >
+              <p className="text-[var(--ink-soft)] text-pretty">
+                {isDragOver
+                  ? "Drop the file to load it."
+                  : "Drop a machine's .json file here, or choose one."}
+              </p>
+              <button type="button" data-autofocus onClick={triggerFileLoad} className="btn mt-4">
+                Choose file…
+              </button>
+            </div>
+            <div className="mt-5 flex justify-end">
+              <button type="button" onClick={cancelLoad} className="btn">
+                Cancel
+              </button>
+            </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleFileLoad}
+              className="hidden"
+              tabIndex={-1}
+              aria-hidden="true"
+            />
+          </div>
         </div>
+      )}
+
+      {/* Save dialog */}
+      {showSaveModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={cancelSave}
+        >
+          <div
+            ref={saveDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="save-dialog-title"
+            className="float w-full max-w-md max-h-full overflow-y-auto p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* A form, so Enter in either field saves */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                performDownload();
+              }}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <h2 id="save-dialog-title" className="text-[1.25rem] font-semibold">
+                  Save this machine
+                </h2>
+                <button
+                  type="button"
+                  onClick={cancelSave}
+                  aria-label="Close"
+                  className="inline-flex size-8 pointer-coarse:size-11 items-center justify-center rounded-[2px] cursor-pointer text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                >
+                  <Icon name="x" className="text-lg" />
+                </button>
+              </div>
+              <p className="caption mt-1">Downloads the machine as a JSON file you can load again or share.</p>
+              <label htmlFor="export-name" className="mt-5 block text-[0.94rem] text-[var(--ink-soft)]">
+                Name
+              </label>
+              <input
+                id="export-name"
+                type="text"
+                value={exportMetadata.name}
+                maxLength={200}
+                onChange={(e) => setExportMetadata((prev) => ({ ...prev, name: e.target.value }))}
+                className="field field-upright mt-1 w-full"
+                placeholder="Name this machine"
+                autoFocus
+              />
+              <label htmlFor="export-description" className="mt-4 block text-[0.94rem] text-[var(--ink-soft)]">
+                Description
+              </label>
+              <input
+                id="export-description"
+                type="text"
+                value={exportMetadata.description}
+                maxLength={1000}
+                onChange={(e) => setExportMetadata((prev) => ({ ...prev, description: e.target.value }))}
+                className="field field-upright mt-1 w-full"
+                placeholder="What does it compute?"
+              />
+              <div className="mt-6 flex justify-end gap-3">
+                <button type="button" onClick={cancelSave} className="btn">
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary">
+                  Save .json
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Toast: the live region stays mounted so each message is announced. */}
+      <div
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-4 bottom-5 z-50 flex justify-center"
+      >
+        {toast && (
+          <div
+            role={toast.type === "error" ? "alert" : "status"}
+            className={`pointer-events-auto flex w-full max-w-lg items-center gap-4 rounded-[2px] px-5 py-3 text-[var(--paper)] shadow-[0_12px_32px_-8px_rgb(0_0_0/0.35)] ${
+              toast.type === "success" ? "bg-[var(--ink)]" : "bg-[var(--pencil)]"
+            }`}
+          >
+            <p className="min-w-0 flex-1 break-words">{toast.message}</p>
+            {toast.undo && (
+              <button
+                type="button"
+                onClick={toast.undo}
+                className="shrink-0 cursor-pointer font-semibold underline underline-offset-4 decoration-1 hover:decoration-2"
+              >
+                Undo
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={hideToast}
+              aria-label="Dismiss"
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-[2px] cursor-pointer opacity-80 hover:opacity-100"
+            >
+              <Icon name="x" />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
