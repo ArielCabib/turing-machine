@@ -1,278 +1,298 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-03T09:00:00.000Z",
+  "generatedAt": "2026-12-06T00:00:00.000Z",
   "title": "Design System: Turing Machine Simulator",
   "extensions": {
     "colorMeta": {
-      "workbench-indigo": {
-        "role": "primary",
-        "displayName": "Workbench Indigo",
-        "canonical": "#4f46e5",
-        "tonalRamp": [
-          "#312e81",
-          "#3730a3",
-          "#4338ca",
-          "#4f46e5",
-          "#6366f1",
-          "#a5b4fc",
-          "#e0e7ff",
-          "#eef2ff"
-        ]
-      },
-      "workbench-indigo-deep": {
-        "role": "primary",
-        "displayName": "Workbench Indigo (hover)",
-        "canonical": "#4338ca"
-      },
-      "workbench-indigo-night": {
-        "role": "primary",
-        "displayName": "Workbench Indigo (dark mode)",
-        "canonical": "#6366f1"
-      },
-      "heading-indigo-night": {
-        "role": "primary",
-        "displayName": "Heading Indigo (dark mode)",
-        "canonical": "#818cf8"
-      },
-      "run-blue": {
-        "role": "secondary",
-        "displayName": "Run Blue",
-        "canonical": "#2563eb",
-        "tonalRamp": [
-          "#1e3a8a",
-          "#1e40af",
-          "#1d4ed8",
-          "#2563eb",
-          "#3b82f6",
-          "#93c5fd",
-          "#dbeafe",
-          "#eff6ff"
-        ]
-      },
-      "run-blue-deep": {
-        "role": "secondary",
-        "displayName": "Run Blue (hover)",
-        "canonical": "#1d4ed8"
-      },
-      "advance-green": {
-        "role": "secondary",
-        "displayName": "Advance Green",
-        "canonical": "#15803d",
-        "tonalRamp": [
-          "#14532d",
-          "#166534",
-          "#15803d",
-          "#16a34a",
-          "#22c55e",
-          "#86efac",
-          "#dcfce7",
-          "#f0fdf4"
-        ]
-      },
-      "advance-green-deep": {
-        "role": "secondary",
-        "displayName": "Advance Green (hover)",
-        "canonical": "#166534"
-      },
-      "halt-red": {
-        "role": "secondary",
-        "displayName": "Halt Red",
-        "canonical": "#dc2626",
-        "tonalRamp": [
-          "#7f1d1d",
-          "#991b1b",
-          "#b91c1c",
-          "#dc2626",
-          "#ef4444",
-          "#fca5a5",
-          "#fee2e2",
-          "#fef2f2"
-        ]
-      },
-      "halt-red-deep": {
-        "role": "secondary",
-        "displayName": "Halt Red (hover)",
-        "canonical": "#b91c1c"
-      },
-      "read-head-amber": {
-        "role": "tertiary",
-        "displayName": "Read-Head Amber",
-        "canonical": "#f59e0b",
-        "tonalRamp": [
-          "#78350f",
-          "#92400e",
-          "#b45309",
-          "#d97706",
-          "#f59e0b",
-          "#fcd34d",
-          "#fef3c7",
-          "#fffbeb"
-        ]
-      },
-      "read-head-wash": {
-        "role": "tertiary",
-        "displayName": "Read-Head Wash",
-        "canonical": "#fde68a"
-      },
-      "read-head-edge": {
-        "role": "tertiary",
-        "displayName": "Read-Head Edge (light mode)",
-        "canonical": "#d97706"
-      },
-      "read-head-wash-night": {
-        "role": "tertiary",
-        "displayName": "Read-Head Wash (dark mode)",
-        "canonical": "#78350f"
-      },
-      "slate-utility": {
-        "role": "neutral",
-        "displayName": "Slate Utility",
-        "canonical": "#4b5563"
-      },
       "paper": {
         "role": "neutral",
         "displayName": "Paper",
-        "canonical": "#f9fafb",
+        "canonical": "#ffffff",
         "tonalRamp": [
-          "#111827",
-          "#1f2937",
-          "#374151",
-          "#4b5563",
-          "#6b7280",
-          "#d1d5db",
-          "#e5e7eb",
-          "#f9fafb"
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#8c8c8c",
+          "#adadad",
+          "#d1d1d1",
+          "#f2f2f2"
         ]
       },
-      "card-white": {
+      "paper-dark": {
         "role": "neutral",
-        "displayName": "Card White",
-        "canonical": "#ffffff"
+        "displayName": "Paper (dark)",
+        "canonical": "#161616"
+      },
+      "paper-tint": {
+        "role": "neutral",
+        "displayName": "Paper Tint",
+        "canonical": "#f4f4f1",
+        "tonalRamp": [
+          "#292924",
+          "#45453a",
+          "#626250",
+          "#808066",
+          "#99997f",
+          "#b5b5a6",
+          "#d4d4ce",
+          "#f3f3f2"
+        ]
+      },
+      "paper-tint-dark": {
+        "role": "neutral",
+        "displayName": "Paper Tint (dark)",
+        "canonical": "#222221"
       },
       "ink": {
-        "role": "neutral",
+        "role": "primary",
         "displayName": "Ink",
-        "canonical": "#111827"
+        "canonical": "#1a1a1a",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#8c8c8c",
+          "#adadad",
+          "#d1d1d1",
+          "#f2f2f2"
+        ]
       },
-      "pencil-gray": {
-        "role": "neutral",
-        "displayName": "Pencil Gray",
-        "canonical": "#6b7280"
+      "ink-dark": {
+        "role": "primary",
+        "displayName": "Ink (dark)",
+        "canonical": "#ecebe6"
       },
-      "rule-line": {
+      "ink-soft": {
         "role": "neutral",
-        "displayName": "Rule Line",
-        "canonical": "#e5e7eb"
+        "displayName": "Soft Ink",
+        "canonical": "#545454",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#8c8c8c",
+          "#adadad",
+          "#d1d1d1",
+          "#f2f2f2"
+        ]
+      },
+      "ink-soft-dark": {
+        "role": "neutral",
+        "displayName": "Soft Ink (dark)",
+        "canonical": "#b0afa9"
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Faint Ink",
+        "canonical": "#767676",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#8c8c8c",
+          "#adadad",
+          "#d1d1d1",
+          "#f2f2f2"
+        ]
+      },
+      "ink-faint-dark": {
+        "role": "neutral",
+        "displayName": "Faint Ink (dark)",
+        "canonical": "#8f8e89"
+      },
+      "rule-faint": {
+        "role": "neutral",
+        "displayName": "Faint Rule",
+        "canonical": "#dcdcd7",
+        "tonalRamp": [
+          "#282825",
+          "#43433d",
+          "#5e5e54",
+          "#7a7a6c",
+          "#939385",
+          "#b2b2a9",
+          "#d3d3cf",
+          "#f3f3f2"
+        ]
+      },
+      "rule-faint-dark": {
+        "role": "neutral",
+        "displayName": "Faint Rule (dark)",
+        "canonical": "#3a3a38"
       },
       "field-edge": {
         "role": "neutral",
         "displayName": "Field Edge",
-        "canonical": "#6b7280"
+        "canonical": "#6b6b6b",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#8c8c8c",
+          "#adadad",
+          "#d1d1d1",
+          "#f2f2f2"
+        ]
       },
-      "control-edge": {
+      "field-edge-dark": {
         "role": "neutral",
-        "displayName": "Control Edge",
-        "canonical": "#d1d5db"
+        "displayName": "Field Edge (dark)",
+        "canonical": "#a3a29c"
       },
-      "night-page": {
-        "role": "neutral",
-        "displayName": "Night Page",
-        "canonical": "#111827"
+      "link": {
+        "role": "secondary",
+        "displayName": "Link Blue",
+        "canonical": "#1f4fa8",
+        "tonalRamp": [
+          "#172236",
+          "#21375e",
+          "#274a8c",
+          "#285dbd",
+          "#4276d7",
+          "#81a0d9",
+          "#becbe5",
+          "#eef1f6"
+        ]
       },
-      "night-card": {
-        "role": "neutral",
-        "displayName": "Night Card",
-        "canonical": "#1f2937"
+      "link-dark": {
+        "role": "secondary",
+        "displayName": "Link Blue (dark)",
+        "canonical": "#93b3ff"
       },
-      "night-ink": {
-        "role": "neutral",
-        "displayName": "Night Ink",
-        "canonical": "#f9fafb"
+      "link-hover": {
+        "role": "secondary",
+        "displayName": "Link Blue (hover)",
+        "canonical": "#163b80"
       },
-      "night-pencil": {
-        "role": "neutral",
-        "displayName": "Night Pencil",
-        "canonical": "#9ca3af"
+      "link-hover-dark": {
+        "role": "secondary",
+        "displayName": "Link Blue (hover) (dark)",
+        "canonical": "#b9cdff"
       },
-      "night-rule": {
-        "role": "neutral",
-        "displayName": "Night Rule",
-        "canonical": "#374151"
+      "pencil": {
+        "role": "tertiary",
+        "displayName": "Red Pencil",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "#361816",
+          "#602320",
+          "#8d2b25",
+          "#c02e26",
+          "#d9483f",
+          "#db8580",
+          "#e5bfbd",
+          "#f6efee"
+        ]
       },
-      "night-field-edge": {
-        "role": "neutral",
-        "displayName": "Night Field Edge",
-        "canonical": "#6b7280"
+      "pencil-dark": {
+        "role": "tertiary",
+        "displayName": "Red Pencil (dark)",
+        "canonical": "#ff7b6f"
       },
-      "night-control-edge": {
+      "accepted": {
+        "role": "tertiary",
+        "displayName": "Accepted Green",
+        "canonical": "#2d6a3e",
+        "tonalRamp": [
+          "#1d2f22",
+          "#2e5238",
+          "#3c774c",
+          "#479e5f",
+          "#61b879",
+          "#94c7a2",
+          "#c6ddcc",
+          "#f0f5f1"
+        ]
+      },
+      "accepted-dark": {
+        "role": "tertiary",
+        "displayName": "Accepted Green (dark)",
+        "canonical": "#7fc99b"
+      },
+      "selection": {
         "role": "neutral",
-        "displayName": "Night Control Edge",
-        "canonical": "#4b5563"
+        "displayName": "Selection",
+        "canonical": "#cfdcf5",
+        "tonalRamp": [
+          "#182235",
+          "#23375d",
+          "#294a89",
+          "#2c5cb9",
+          "#4676d3",
+          "#83a0d7",
+          "#bfcbe4",
+          "#eef1f6"
+        ]
+      },
+      "selection-dark": {
+        "role": "neutral",
+        "displayName": "Selection (dark)",
+        "canonical": "#2c3f66"
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The single view heading, in Workbench Indigo, led by the abacus emoji."
-      },
-      "title": {
-        "displayName": "Title",
-        "purpose": "Modal headings and the promotion footer heading (h2)."
+        "purpose": "Machine title; 1.85rem on phones, 2.15rem from 40rem."
       },
       "tape-symbol": {
         "displayName": "Tape Symbol",
-        "purpose": "Bold symbols centred in 48px tape cells."
+        "purpose": "Symbol in a tape cell; 2rem on phones, 2.5rem from 40rem."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Dialog titles, the head's italic pencil state label, the Simulator input field."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Status messages, promotion copy, the simulator input."
-      },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Field-group labels with formal notation, button text, chips, field values."
+        "purpose": "Clauses, ledes (62ch), status, buttons (500)."
       },
       "caption": {
         "displayName": "Caption",
-        "purpose": "Special-state sub-labels and Fast/Slow speed labels."
+        "purpose": "Captions, table head, dialog field labels, speed scale."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Small-caps product name and footer heading."
       }
     },
     "shadows": [
       {
-        "name": "card-lift",
-        "value": "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
-        "purpose": "The main view card and modal panels."
+        "name": "float",
+        "value": "0 12px 32px -8px rgb(0 0 0 / 0.22), 0 2px 6px rgb(0 0 0 / 0.08)",
+        "purpose": "Dialogs only."
       },
       {
-        "name": "toast-lift",
-        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
-        "purpose": "The floating toast."
-      },
-      {
-        "name": "thumb-nub",
-        "value": "0 2px 4px rgba(0, 0, 0, 0.1)",
-        "purpose": "The speed slider's thumb."
+        "name": "toast",
+        "value": "0 12px 32px -8px rgb(0 0 0 / 0.35)",
+        "purpose": "The toast only."
       }
     ],
     "motion": [
       {
-        "name": "colors-standard",
-        "value": "color, background-color, border-color 150ms cubic-bezier(0.4, 0, 0.2, 1)",
-        "purpose": "Button and chip hover fills (Tailwind transition-colors)."
+        "name": "head-glide",
+        "value": "transform min(180ms, 60% of step interval) cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Head marker moving between cells; none under prefers-reduced-motion, jump on first placement."
       },
       {
-        "name": "thumb-grow",
-        "value": "transform: scale(1.1) on hover",
-        "purpose": "Speed slider thumb hover."
+        "name": "button-state",
+        "value": "background-color 120ms ease-out, color 120ms ease-out",
+        "purpose": "Button hover."
       }
     ],
     "breakpoints": [
       {
         "name": "sm",
-        "value": "640px"
+        "value": "40rem"
       },
       {
         "name": "md",
-        "value": "768px"
+        "value": "48rem"
       }
     ]
   },
@@ -281,124 +301,128 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Build and edit actions: Build Turing Machine, Edit Machine, + Add Transition.",
-      "html": "<button class=\"ds-btn-primary\">Build Turing Machine</button>",
-      "css": ".ds-btn-primary { background: var(--accent-color, #4f46e5); color: #fff; padding: 12px 24px; border: none; border-radius: 8px; font: 500 1rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-btn-primary:hover { background: var(--accent-hover, #4338ca); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent-color, #4f46e5); outline-offset: 2px; }"
-    },
-    {
-      "name": "Run Button",
-      "kind": "button",
-      "refersTo": "button-run",
-      "description": "Execute and import actions: Run, Load Machine, Choose JSON File.",
-      "html": "<button class=\"ds-btn-run\">Run</button>",
-      "css": ".ds-btn-run { background: #2563eb; color: #fff; padding: 12px 24px; border: none; border-radius: 8px; font: 500 1rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-btn-run:hover { background: #1d4ed8; } .ds-btn-run:focus-visible { outline: 2px solid var(--accent-color, #4f46e5); outline-offset: 2px; }"
-    },
-    {
-      "name": "Advance Button",
-      "kind": "button",
-      "refersTo": "button-advance",
-      "description": "Advance and commit actions: Step, Save Machine, Save JSON.",
-      "html": "<button class=\"ds-btn-advance\">Step</button>",
-      "css": ".ds-btn-advance { background: #15803d; color: #fff; padding: 12px 24px; border: none; border-radius: 8px; font: 500 1rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-btn-advance:hover { background: #166534; } .ds-btn-advance:focus-visible { outline: 2px solid var(--accent-color, #4f46e5); outline-offset: 2px; }"
-    },
-    {
-      "name": "Halt Button",
-      "kind": "button",
-      "refersTo": "button-halt",
-      "description": "Stop and destroy actions: Stop, Clear All Transitions.",
-      "html": "<button class=\"ds-btn-halt\">Clear All Transitions</button>",
-      "css": ".ds-btn-halt { background: #dc2626; color: #fff; padding: 8px 16px; border: none; border-radius: 8px; font: 500 0.875rem/1.43 ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-btn-halt:hover { background: #b91c1c; } .ds-btn-halt:focus-visible { outline: 2px solid var(--accent-color, #4f46e5); outline-offset: 2px; }"
+      "description": "Ink-filled, square-cornered; the one primary action per view (Build machine, Run, Save).",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Run</button>",
+      "css": ".ds-btn { font-family: \"STIX Two Text Variable\",\"STIX Two Text\",Georgia,serif; display:inline-flex; align-items:center; justify-content:center; gap:0.45rem; min-height:2.5rem; padding:0 1.1rem; border:1px solid var(--ink,#1a1a1a); border-radius:2px; background:var(--paper,#fff); color:var(--ink,#1a1a1a); font-size:17px; font-weight:500; line-height:1; cursor:pointer; transition:background-color 120ms ease-out, color 120ms ease-out; } .ds-btn:hover { background:var(--paper-tint,#f4f4f1); } .ds-btn:focus-visible { outline:2px solid var(--link,#1f4fa8); outline-offset:2px; } .ds-btn-primary { background:var(--ink,#1a1a1a); color:var(--paper,#fff); } .ds-btn-primary:hover { background:var(--ink-soft,#545454); border-color:var(--ink-soft,#545454); }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Outlined secondary action, e.g. Cancel in modals.",
-      "html": "<button class=\"ds-btn-secondary\">Cancel</button>",
-      "css": ".ds-btn-secondary { background: transparent; color: #4b5563; padding: 8px 16px; border: 1px solid #d1d5db; border-radius: 8px; font: 500 0.875rem/1.43 ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-btn-secondary:hover { background: var(--bg-primary, #f9fafb); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--accent-color, #4f46e5); outline-offset: 2px; }"
+      "description": "Paper with a 1px ink hairline (Step, Reset, Cancel).",
+      "html": "<button class=\"ds-btn\">Step</button>",
+      "css": ".ds-btn { font-family: \"STIX Two Text Variable\",\"STIX Two Text\",Georgia,serif; display:inline-flex; align-items:center; justify-content:center; gap:0.45rem; min-height:2.5rem; padding:0 1.1rem; border:1px solid var(--ink,#1a1a1a); border-radius:2px; background:var(--paper,#fff); color:var(--ink,#1a1a1a); font-size:17px; font-weight:500; line-height:1; cursor:pointer; transition:background-color 120ms ease-out, color 120ms ease-out; } .ds-btn:hover { background:var(--paper-tint,#f4f4f1); } .ds-btn:focus-visible { outline:2px solid var(--link,#1f4fa8); outline-offset:2px; }"
     },
     {
-      "name": "Chips",
-      "kind": "chip",
-      "refersTo": "chip",
-      "description": "Choice chips for example presets and test inputs, plus the dashed add chip.",
-      "html": "<div class=\"ds-chip-row\"><button class=\"ds-chip\">1011010</button><button class=\"ds-chip\">00</button><button class=\"ds-chip-add\">+ Add Symbol</button></div>",
-      "css": ".ds-chip-row { display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip { background: var(--bg-secondary, #fff); color: var(--text-primary, #111827); border: 1px solid #d1d5db; border-radius: 4px; padding: 4px 12px; font: 400 0.875rem/1.43 ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-chip:hover { background: var(--bg-primary, #f9fafb); } .ds-chip:focus-visible, .ds-chip-add:focus-visible { outline: 2px solid var(--accent-color, #4f46e5); outline-offset: 2px; } .ds-chip-add { background: transparent; color: var(--text-secondary, #6b7280); border: 1px dashed #d1d5db; border-radius: 4px; padding: 4px 12px; font: 400 0.875rem/1.43 ui-sans-serif, system-ui, sans-serif; cursor: pointer; }"
+      "name": "Stop Button",
+      "kind": "button",
+      "refersTo": "button-stop",
+      "description": "Hairline button in red pencil; replaces Run while a run is going.",
+      "html": "<button class=\"ds-btn ds-btn-stop\">Stop</button>",
+      "css": ".ds-btn { font-family: \"STIX Two Text Variable\",\"STIX Two Text\",Georgia,serif; display:inline-flex; align-items:center; justify-content:center; gap:0.45rem; min-height:2.5rem; padding:0 1.1rem; border:1px solid var(--ink,#1a1a1a); border-radius:2px; background:var(--paper,#fff); color:var(--ink,#1a1a1a); font-size:17px; font-weight:500; line-height:1; cursor:pointer; transition:background-color 120ms ease-out, color 120ms ease-out; } .ds-btn:hover { background:var(--paper-tint,#f4f4f1); } .ds-btn:focus-visible { outline:2px solid var(--link,#1f4fa8); outline-offset:2px; } .ds-btn-stop { border-color:var(--pencil,#b3261e); color:var(--pencil,#b3261e); min-width:5.5rem; }"
     },
     {
-      "name": "Field with Formal Label",
+      "name": "Quiet Action",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Link-blue text action with an optional drawn plus (Add state, Load, Save).",
+      "html": "<button class=\"ds-btn-quiet\"><svg viewBox=\"0 0 16 16\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M8 3v10M3 8h10\"/></svg>Add state</button>",
+      "css": ".ds-btn-quiet { font-family: \"STIX Two Text Variable\",\"STIX Two Text\",Georgia,serif; display:inline-flex; align-items:center; gap:0.35rem; min-height:2rem; border:0; background:none; padding:0; font-size:17px; color:var(--link,#1f4fa8); cursor:pointer; } .ds-btn-quiet:hover { color:var(--link-hover,#163b80); text-decoration:underline; text-underline-offset:3px; } .ds-btn-quiet:focus-visible { outline:2px solid var(--link,#1f4fa8); outline-offset:2px; }"
+    },
+    {
+      "name": "Field (a definition blank)",
       "kind": "input",
-      "refersTo": "input",
-      "description": "A field group: formal-notation label over symbol fields with inline remove.",
-      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\">Input Alphabet (Σ)</label><div class=\"ds-field-row\"><input class=\"ds-input ds-input-symbol\" value=\"0\"><span class=\"ds-remove\">×</span><input class=\"ds-input ds-input-symbol\" value=\"1\"><span class=\"ds-remove\">×</span></div></div>",
-      "css": ".ds-field { display: flex; flex-direction: column; gap: 12px; } .ds-field-label { font: 500 0.875rem/1.43 ui-sans-serif, system-ui, sans-serif; color: var(--text-primary, #111827); } .ds-field-row { display: flex; align-items: center; gap: 8px; } .ds-input { background: var(--bg-secondary, #fff); color: var(--text-primary, #111827); border: 1px solid #6b7280; border-radius: 4px; padding: 4px 12px; font: 400 0.875rem/1.43 ui-sans-serif, system-ui, sans-serif; } .ds-input:focus-visible { outline: 2px solid var(--accent-color, #4f46e5); outline-offset: 2px; } .ds-input-symbol { width: 48px; text-align: center; box-sizing: border-box; } .ds-remove { color: #dc2626; cursor: pointer; } .ds-remove:hover { color: #b91c1c; }"
+      "refersTo": "field",
+      "description": "Tint fill over a 1.5px bottom rule; italic for states, upright for symbols.",
+      "html": "<input class=\"ds-field\" value=\"q0\" aria-label=\"State 1\"> <input class=\"ds-field ds-field-upright\" value=\"1\" aria-label=\"Symbol 1\" style=\"width:3rem;text-align:center\">",
+      "css": ".ds-field { font-family: \"STIX Two Text Variable\",\"STIX Two Text\",Georgia,serif; font-size:17px; min-height:2.25rem; width:6.5rem; padding:0.2rem 0.55rem; border:0; border-bottom:1.5px solid var(--field-edge,#6b6b6b); border-radius:2px 2px 0 0; background:var(--paper-tint,#f4f4f1); color:var(--ink,#1a1a1a); font-style:italic; } .ds-field:hover { border-bottom-color:var(--ink,#1a1a1a); } .ds-field:focus-visible { outline:2px solid var(--link,#1f4fa8); outline-offset:1px; } .ds-field::placeholder { color:var(--ink-soft,#545454); } .ds-field-upright { font-style:normal; }"
     },
     {
-      "name": "Tape",
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Running head: small-caps wordmark, text tabs with an ink underline, quiet file actions.",
+      "html": "<header class=\"ds-bar\"><span class=\"ds-mark\">Turing Machine Simulator</span><nav class=\"ds-tabs\"><a class=\"ds-tab\" aria-current=\"page\">Builder</a><a class=\"ds-tab\">Simulator</a></nav></header>",
+      "css": ".ds-bar { font-family: \"STIX Two Text Variable\",\"STIX Two Text\",Georgia,serif; display:flex; align-items:stretch; gap:2rem; height:3.5rem; padding:0 2rem; border-bottom:1px solid var(--ink,#1a1a1a); background:var(--paper,#fff); color:var(--ink,#1a1a1a); font-size:17px; } .ds-mark { display:flex; align-items:center; font-variant:small-caps; letter-spacing:0.04em; font-size:0.94rem; font-weight:600; } .ds-tabs { display:flex; gap:1.5rem; } .ds-tab { position:relative; display:flex; align-items:center; color:var(--ink-soft,#545454); cursor:pointer; } .ds-tab:hover { color:var(--ink,#1a1a1a); } .ds-tab[aria-current] { color:var(--ink,#1a1a1a); } .ds-tab[aria-current]::after { content:''; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--ink,#1a1a1a); }"
+    },
+    {
+      "name": "Tape Figure",
       "kind": "custom",
-      "refersTo": "tape-cell-active",
-      "description": "Signature component: square cells, an amber head flag naming the current state and pointing at the head cell (wash fill, 4px amber edge), with the state/step readout.",
-      "html": "<div class=\"ds-tape-wrap\"><div class=\"ds-tape-strip\"><div class=\"ds-tape\"><div class=\"ds-cell\">1</div><div class=\"ds-cell ds-cell-head\">0<span class=\"ds-head-flag\" aria-hidden=\"true\">q1</span></div><div class=\"ds-cell\">1</div><div class=\"ds-cell\">□</div></div></div><p class=\"ds-readout\">Current State: <b>q1</b> • Steps: <b>3</b></p></div>",
-      "css": ".ds-tape-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; } .ds-tape { display: flex; gap: 4px; } .ds-tape-strip { padding-top: 48px; } .ds-head-flag { position: absolute; bottom: calc(100% + 11px); left: 50%; transform: translateX(-50%); height: 28px; padding: 0 10px; display: flex; align-items: center; border-radius: 4px; background: var(--head-flag, #f59e0b); color: var(--head-ink, #111827); font: 700 1rem/1 ui-sans-serif, system-ui, sans-serif; white-space: pre; } .ds-head-flag::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 7px solid transparent; border-bottom: 0; border-top-color: var(--head-flag, #f59e0b); } .ds-cell { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--border-color, #e5e7eb); background: var(--tape-bg, #fff); color: var(--text-primary, #111827); font: 700 1.25rem/1 ui-sans-serif, system-ui, sans-serif; } .ds-cell-head { position: relative; background: var(--tape-active, #fde68a); border-color: var(--tape-border, #d97706); outline: 2px solid var(--tape-border, #d97706); } .ds-readout { margin: 0; font: 500 1rem/1.5 ui-sans-serif, system-ui, sans-serif; color: var(--text-secondary, #6b7280); } .ds-readout b { color: var(--text-primary, #111827); }"
+      "refersTo": "tape-cell",
+      "description": "Figure 1: square cells with shared 1.5px ink borders, the head cell outlined in pencil under an italic pencil state label and caret, with a narrating caption.",
+      "html": "<figure class=\"ds-fig\"><div class=\"ds-head\"><i>q<sub>0</sub></i><span class=\"ds-caret\"></span></div><div class=\"ds-tape\"><div class=\"ds-cell\">1</div><div class=\"ds-cell\" data-head>0</div><div class=\"ds-cell\">1</div><div class=\"ds-cell\" data-blank>_</div></div><figcaption class=\"ds-cap\"><b>Figure 1.</b> After 1 step: in state <i>q<sub>0</sub></i>, reading 0.</figcaption></figure>",
+      "css": ".ds-fig { font-family: \"STIX Two Text Variable\",\"STIX Two Text\",Georgia,serif; margin:0; padding:1rem 0 1.25rem; border-top:1.5px solid var(--ink,#1a1a1a); border-bottom:1.5px solid var(--ink,#1a1a1a); color:var(--ink,#1a1a1a); } .ds-head { display:flex; flex-direction:column; align-items:center; width:4.5rem; margin-left:calc(50% - 2.25rem); color:var(--pencil,#b3261e); font-size:1.25rem; font-weight:600; line-height:1; } .ds-head sub { font-size:0.7em; line-height:0; } .ds-caret { margin-top:0.4rem; border-left:7px solid transparent; border-right:7px solid transparent; border-top:8px solid var(--pencil,#b3261e); } .ds-tape { display:flex; justify-content:center; margin-top:0.25rem; } .ds-cell { width:4.5rem; height:4.5rem; margin-left:-1.5px; border:1.5px solid var(--ink,#1a1a1a); display:flex; align-items:center; justify-content:center; font-size:2.5rem; line-height:1; background:var(--paper,#fff); } .ds-cell[data-blank] { color:var(--ink-faint,#767676); } .ds-cell[data-head] { position:relative; z-index:1; outline:2.5px solid var(--pencil,#b3261e); outline-offset:-1px; } .ds-cap { margin-top:0.75rem; text-align:center; color:var(--ink-soft,#545454); } .ds-cap b { color:var(--ink,#1a1a1a); font-weight:600; } .ds-cap sub { font-size:0.7em; line-height:0; }"
     },
     {
-      "name": "View Card",
+      "name": "Dialog",
       "kind": "card",
-      "refersTo": "card",
-      "description": "The single centred card each view lives in.",
-      "html": "<div class=\"ds-card\"><h1 class=\"ds-display\">🧮 Turing Machine Simulator</h1><div class=\"ds-status\">Simulation ready with random input: \"01\". Use Step or Run to execute.</div></div>",
-      "css": ".ds-card { background: var(--bg-secondary, #fff); border-radius: 16px; padding: 32px; box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); display: flex; flex-direction: column; gap: 24px; max-width: 768px; } .ds-display { margin: 0; font: 700 1.875rem/1.2 ui-sans-serif, system-ui, sans-serif; color: var(--accent-color, #4f46e5); } .ds-status { padding: 12px; border: 1px solid var(--border-color, #e5e7eb); border-radius: 8px; background: var(--bg-secondary, #fff); color: var(--text-primary, #111827); text-align: center; font: 400 1rem/1.5 ui-sans-serif, system-ui, sans-serif; }"
+      "refersTo": "dialog",
+      "description": "The only floating surface besides the toast: paper, 1px ink edge, 2px corners, soft offset shadow.",
+      "html": "<div class=\"ds-dialog\"><h2>Save machine</h2><p>Downloads the machine as a JSON file.</p></div>",
+      "css": ".ds-dialog { font-family: \"STIX Two Text Variable\",\"STIX Two Text\",Georgia,serif; max-width:28rem; padding:1.5rem; background:var(--paper,#fff); color:var(--ink,#1a1a1a); border:1px solid var(--ink,#1a1a1a); border-radius:2px; box-shadow:0 12px 32px -8px rgb(0 0 0 / 0.22), 0 2px 6px rgb(0 0 0 / 0.08); } .ds-dialog h2 { margin:0; font-size:1.25rem; font-weight:600; } .ds-dialog p { margin:0.25rem 0 0; font-size:0.94rem; color:var(--ink-soft,#545454); }"
     }
   ],
   "narrative": {
-    "northStar": "The Friendly Workbench",
-    "overview": "The Turing Machine Simulator is a workbench you lay a machine out on, not a showroom. Each view is a single centred card on a quiet page: the Builder holds the formal tuple and the transition list, and the Simulator holds the tape. The tone is approachable and a little playful. Emoji act as the icon set, every action has its own colour, and the copy is first-person and friendly. The formal notation (Q, Σ, Γ, δ, □) sits in plain sight, so the friendliness never hides the textbook.\n\nDensity is relaxed: generous card padding, chip-sized fields and plenty of space between groups. The interface is built from stock Tailwind parts (gray neutrals, an indigo accent, the system sans), and its personality comes from three places: the amber read-head on the tape, the colour-means-action buttons and the emoji. Light and dark themes follow the operating system (prefers-color-scheme); there is no manual toggle.",
+    "northStar": "Textbook Figure",
+    "overview": "The machine is set like a figure in the course text. The Builder is the textbook's Definition of a Turing machine with its blanks waiting to be filled; the Simulator is Figure 1, a ruled tape with a red-pencil read-head and a caption that narrates the configuration and the next δ move. Everything is white paper, near-black ink and hairline rules, typeset in one serif that also carries the mathematics.\n\nDensity is that of a well-set page: a single text block (60rem measure), generous vertical rhythm, and structure drawn with booktabs rules and whitespace rather than boxes. Colour is almost absent. Link blue marks what is clickable and quiet; red pencil marks the head and mistakes; green marks an accepted run. Depth exists only for things that genuinely float above the page: dialogs and the toast.\n\nIt refuses the gray SaaS card with coloured buttons and emoji. Nothing is decorated for its own sake; every mark on the page is something a textbook would print. Light and dark both follow the OS: dark is ink-black paper with warm off-white ink.",
     "keyCharacteristics": [
-      "One centred card per view on a pale (or deep slate) page.",
-      "The tape is the signature: square cells in a row, with an amber head flag naming the state and pointing at the lit head cell.",
-      "Colour is chosen by what an action means, never for decoration.",
-      "Emoji are the icon language: one per control, leading the label.",
-      "Formal symbols are shown verbatim in labels.",
-      "System sans throughout, with hierarchy carried by weight and size."
+      "One face, STIX Two Text, for prose, labels and math alike.",
+      "States set italic with real subscripts (q₀); symbols upright.",
+      "Booktabs rules (1.5px heavy, 1px mid); no vertical table rules, no cards.",
+      "Square tape cells sharing 1.5px ink borders; the head cell circled in red pencil.",
+      "Numbered captions (\"Table 1.\", \"Figure 1.\") that narrate state, not decorate it.",
+      "Square corners (2px) everywhere a corner shows."
     ],
     "rules": [
       {
-        "name": "The Colour-Means-Action Rule",
-        "body": "Pick a button's colour by what it does: indigo builds or edits, blue runs or loads, green steps or saves, red stops or destroys, and gray is secondary or external. A new hue needs a new kind of action. White label text must clear 4.5:1 on every fill in both themes, so fills stay the same shade in dark mode rather than brightening.",
+        "name": "The Red Pencil Rule",
+        "body": "Red pencil marks the read-head, Stop, and errors (plus the hover of a remove control). It is never decoration, never a heading, never an accent. If something red is neither the head, a mistake, a removal nor stopping a run, it is wrong.",
         "section": "colors"
       },
       {
-        "name": "The Read-Head Rule",
-        "body": "Amber belongs to the tape head and nothing else. When something is amber, the eye should go straight to \"this is where the machine is reading\".",
+        "name": "The Ink Is The Rule Rule",
+        "body": "Structural rules (booktabs, tape borders, the top bar's underline, the dialog edge) are drawn in ink, not in a gray. Only the δ table's row dividers and the footer use the faint rule.",
         "section": "colors"
       },
       {
-        "name": "The Literal Notation Rule",
-        "body": "Formal symbols appear exactly as the textbook writes them, in the label itself: \"Input Alphabet (Σ)\", \"Transitions (δ)\", the □ blank and the × and → in transition rows. Never replace them with icons or paraphrase.",
+        "name": "The One Face Rule",
+        "body": "STIX Two Text is the only face. No sans, no mono, no system display face; hierarchy comes from size, weight, italics and small caps.",
         "section": "typography"
       },
       {
-        "name": "The Flat-Inside Rule",
-        "body": "Only the card and the things that float above it (modal, toast) cast shadows. Anything placed on the card is flat and outlined.",
+        "name": "The Math Is Italic Rule",
+        "body": "State names and variables (Q, q, a, r, D, M, w) are set italic, with trailing digits as real subscripts (q0 renders q₀). Symbols on the tape and in Σ and Γ are upright. Fields follow suit: state fields italic, symbol fields upright.",
+        "section": "typography"
+      },
+      {
+        "name": "The Run-In Caption Rule",
+        "body": "A table or figure is introduced by a semibold ink run-in label (\"Table 1.\", \"Figure 1.\", \"Definition.\") followed by soft-ink prose that says what it shows. The Figure 1 caption states the step count, the state and the symbol read, then the next move; the δ expression is kept on one line.",
+        "section": "typography"
+      },
+      {
+        "name": "The Only Overlays Float Rule",
+        "body": "Nothing inside the page casts a shadow. Grouping is done with rules and space; a shadow means \"this sits above the page and will go away\".",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do put each view in one centred card (16px radius, 32px padding, Card lift) on Paper / Night Page.",
-      "Do pick button colours by meaning: indigo build/edit, blue run/load, green step/save, red stop/destroy, gray secondary/external.",
-      "Do reserve Read-Head Amber for the head: the flag, its pointer and the active tape cell.",
-      "Do lead action labels and status messages with a single emoji (📁 Load, 💾 Save, ✅ / ❌ / 🛑).",
-      "Do show Q, Σ, Γ, δ and □ verbatim in labels and transition rows.",
-      "Do read colours from the src/index.css custom properties so both themes follow prefers-color-scheme.",
-      "Do use dashed borders only for add or drop affordances."
+      "Do set every word, label and symbol in STIX Two Text; build hierarchy from size (0.94rem, 17px, 1.25rem, 1.85/2.15rem, 2/2.5rem), weight, italics and small caps.",
+      "Do set state names italic with subscripted digits (q₀) and tape symbols upright.",
+      "Do separate structure with booktabs rules (1.5px heavy, 1px mid, in ink) and whitespace.",
+      "Do introduce a table or figure with a numbered run-in caption that says what it shows, and let the figure caption narrate the current configuration and move.",
+      "Do keep red pencil to the read-head, Stop, errors and removal hovers, and green to an accepted halt.",
+      "Do use one ink-filled primary button per view; everything else is a hairline button or a link-blue quiet action.",
+      "Do draw icons as 1.5px-stroke SVG in currentColor.",
+      "Do let the head marker glide no slower than the run steps, and jump under reduced motion."
     ],
     "donts": [
-      "Don't add decorative hues. The promotion block used to be a purple-to-pink gradient card with purple and pink buttons; that was drift, not precedent.",
-      "Don't set colours as inline hex values with onMouseEnter / onMouseLeave hovers (the Simulator's Step / Run / Stop buttons used to). Use tokens with :hover and :focus-visible so dark mode and keyboard users are covered.",
-      "Don't round the tape cells or put shadows on anything inside the card.",
-      "Don't use amber for warnings, highlights or anything other than the read-head.",
-      "Don't mix an icon library with emoji. Emoji are the icon set.",
-      "Don't add a second typeface or web fonts; the system sans is the whole type system."
+      "Don't put content on cards, tinted panels or shadowed boxes; only dialogs and the toast float.",
+      "Don't draw vertical rules in tables. (The tape's cell borders are the figure, not a table rule.)",
+      "Don't use emoji or glyph-font icons.",
+      "Don't colour buttons by action; Run is ink, Stop is pencil because it halts a run, and no button is green, amber or indigo.",
+      "Don't round corners past 2px or use pill shapes.",
+      "Don't add a second typeface, a monospace for symbols, or a system UI font for labels.",
+      "Don't use red pencil as an accent, heading colour or hover tint for anything that is not removal or an error."
     ]
   }
 }

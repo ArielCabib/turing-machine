@@ -1,12 +1,15 @@
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import {
   createRuntime,
+  read,
   step,
   type TuringMachineSpec,
   type TMRuntime,
 } from "./lib/tm";
-import TuringMachineSpecComponent from "./components/TuringMachineSpec";
+import { getStoredMachine } from "./lib/tm-local-storage";
+import TuringMachineSpecComponent, { type MachineMeta } from "./components/TuringMachineSpec";
 import PromotionSection from "./components/PromotionSection";
+import { StateName, StateSet, TopBar, type View } from "./components/Chrome";
 
 const MIN_SPEED = 50;
 const MAX_SPEED = 2000;
@@ -17,11 +20,23 @@ const errorMessage = (error: unknown) =>
 const isHalted = (rt: TMRuntime) =>
   rt.state === rt.spec.qAccept || rt.state === rt.spec.qReject;
 
-function haltMessage(rt: TMRuntime) {
-  if (rt.state === rt.spec.qAccept) return `✅ Machine accepted! Final state: ${rt.state}`;
-  if (rt.state === rt.spec.qReject) return `❌ Machine rejected! Final state: ${rt.state}`;
-  return `🛑 Machine halted in state: ${rt.state}`;
+type Tone = "neutral" | "accepted" | "rejected";
+type Status = { text: string; tone: Tone };
+
+const steps = (n: number) => `${n.toLocaleString()} ${n === 1 ? "step" : "steps"}`;
+
+function haltStatus(rt: TMRuntime): Status {
+  if (rt.state === rt.spec.qAccept)
+    return { text: `Accepted: halted in ${rt.state} after ${steps(rt.steps)}.`, tone: "accepted" };
+  if (rt.state === rt.spec.qReject)
+    return { text: `Rejected: halted in ${rt.state} after ${steps(rt.steps)}.`, tone: "rejected" };
+  return { text: `Halted in ${rt.state} after ${steps(rt.steps)}.`, tone: "neutral" };
 }
+
+const say = (text: string): Status => ({ text, tone: "neutral" });
+
+// Sets as the textbook writes them: {q0, q1, …}.
+const setOf = (s: Set<string>) => `{${Array.from(s).join(", ")}}`;
 
 // Up to 10 random inputs of 1–10 symbols drawn from Σ.
 function randomInputsFor(spec: TuringMachineSpec): string[] {
@@ -38,12 +53,17 @@ function randomInputsFor(spec: TuringMachineSpec): string[] {
 }
 
 export default function App() {
-  const [currentView, setCurrentView] = useState<"spec" | "simulator">("spec");
-  const [tmSpec, setTmSpec] = useState<TuringMachineSpec | null>(null);
+  const [currentView, setCurrentView] = useState<View>("builder");
+  // The last built machine, so the Simulator tab works after a reload.
+  const [stored] = useState(getStoredMachine);
+  const [tmSpec, setTmSpec] = useState<TuringMachineSpec | null>(stored?.spec ?? null);
+  const [machineMeta, setMachineMeta] = useState<Partial<MachineMeta> | null>(
+    stored?.metadata ?? null
+  );
   const [runtime, setRuntime] = useState<TMRuntime | null>(null);
   const [input, setInput] = useState("");
   const [inputError, setInputError] = useState("");
-  const [statusMessage, setStatusMessage] = useState<string>("");
+  const [status, setStatus] = useState<Status | null>(null);
   const [isRunning, setIsRunning] = useState(false);
   const [randomInputs, setRandomInputs] = useState<string[]>([]);
   const [runSpeed, setRunSpeed] = useState(500); // Speed in milliseconds between steps
@@ -131,21 +151,21 @@ export default function App() {
     cancelRunTimer();
     if (isRunning) {
       setIsRunning(false);
-      setStatusMessage("Simulation stopped.");
+      setStatus(say(`Stopped after ${steps(runtime?.steps ?? 0)}. Step or Run to continue.`));
     }
   };
 
   // Start a fresh run of `spec` on `value`; an input outside Σ is reported
   // next to the field and leaves no stale tape behind.
-  const loadInput = (spec: TuringMachineSpec, value: string, status: string) => {
+  const loadInput = (spec: TuringMachineSpec, value: string, text: string) => {
     try {
       setRuntime(createRuntime(spec, value));
       setInputError("");
-      setStatusMessage(status);
+      setStatus(say(text));
     } catch (error) {
       setRuntime(null);
       setInputError(errorMessage(error));
-      setStatusMessage("");
+      setStatus(null);
     }
   };
 
@@ -159,16 +179,17 @@ export default function App() {
         tmSpec,
         newInput,
         newInput === ""
-          ? "Empty input: the tape starts blank. Use Step or Run to execute."
-          : "Input changed. Simulation restarted."
+          ? "Empty input: the tape starts blank. Step or Run to begin."
+          : "New input on the tape. Step or Run to begin."
       );
     }
   };
 
-  const handleBuildMachine = (spec: TuringMachineSpec, notice?: string) => {
+  const handleBuildMachine = (spec: TuringMachineSpec, notice?: string, metadata?: MachineMeta) => {
     cancelRunTimer();
     setIsRunning(false);
     setTmSpec(spec);
+    if (metadata) setMachineMeta(metadata);
     setCurrentView("simulator");
 
     const inputs = randomInputsFor(spec);
@@ -176,21 +197,29 @@ export default function App() {
     const first = inputs[0] ?? "";
     setInput(first);
     const ready = first
-      ? `Simulation ready with random input: "${first}". Use Step or Run to execute.`
-      : "Simulation ready. Use Step or Run to execute.";
-    loadInput(spec, first, notice ? `💾 ${notice} ${ready}` : ready);
+      ? `Built. The tape holds a random input, ${first}. Step or Run to begin.`
+      : "Built. Step or Run to begin.";
+    loadInput(spec, first, notice ? `${notice} ${ready}` : ready);
+  };
+
+  // The Simulator tab from the Builder, when the definition is unchanged:
+  // pick up the run where it was, or start one on the stored machine.
+  const showSimulator = (metadata: MachineMeta) => {
+    setMachineMeta(metadata);
+    if (runtime) setCurrentView("simulator");
+    else if (tmSpec) handleBuildMachine(tmSpec);
   };
 
   const editMachine = () => {
     cancelRunTimer();
     setIsRunning(false);
-    setCurrentView("spec");
+    setCurrentView("builder");
   };
 
   const resetSimulation = () => {
     if (tmSpec) {
       handleInputChange(input);
-      setStatusMessage("Reset to the start. Use Step or Run to execute.");
+      setStatus(say("Back to the start. Step or Run to begin."));
     }
   };
 
@@ -202,7 +231,8 @@ export default function App() {
     // Force re-render by creating a new runtime object
     setRuntime({ ...runtime });
 
-    if (!canContinue) setStatusMessage(haltMessage(runtime));
+    // The caption narrates each step; the status line speaks only at a halt.
+    setStatus(canContinue ? null : haltStatus(runtime));
   };
 
   const runSimulation = () => {
@@ -210,7 +240,7 @@ export default function App() {
     cancelRunTimer();
 
     setIsRunning(true);
-    setStatusMessage("Running simulation...");
+    setStatus(say("Running…"));
 
     const rt = runtime;
     const runStep = () => {
@@ -223,270 +253,260 @@ export default function App() {
         runTimerRef.current = window.setTimeout(runStep, runSpeedRef.current);
       } else {
         setIsRunning(false);
-        setStatusMessage(haltMessage(rt));
+        setStatus(haltStatus(rt));
       }
     };
 
     runStep();
   };
 
-  if (currentView === "spec") {
-    return <TuringMachineSpecComponent onBuildMachine={handleBuildMachine} />;
+  if (currentView === "builder") {
+    return (
+      <TuringMachineSpecComponent
+        onBuildMachine={handleBuildMachine}
+        builtSpec={tmSpec}
+        onShowSimulator={showSimulator}
+      />
+    );
   }
 
   const halted = runtime ? isHalted(runtime) : false;
-  const speedPercent = ((runSpeed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)) * 100;
+  // The Builder's defaults name nothing, so they aren't shown.
+  const name = machineMeta?.name;
+  const title = name && name !== "Turing Machine Specification" ? name : "Your machine";
+  const description = machineMeta?.description;
+  const lede =
+    description && description !== "Exported from Turing Machine Builder" ? description : null;
+
+  // The caption states the configuration and the move about to be made.
+  let caption: React.ReactNode = null;
+  if (runtime) {
+    const symbol = read(runtime);
+    const move = runtime.spec.delta[runtime.state]?.[symbol];
+    const after = (
+      <>
+        <span className="font-semibold text-[var(--ink)]">Figure 1.</span> After{" "}
+        <b className="tabular text-[var(--ink)]">{steps(runtime.steps)}</b>
+      </>
+    );
+    caption = halted ? (
+      <>
+        {after}, the machine has halted in <StateName name={runtime.state} className="text-[var(--ink)]" />
+        {runtime.state === runtime.spec.qAccept
+          ? " and accepts the input."
+          : runtime.state === runtime.spec.qReject
+            ? " and rejects the input."
+            : "."}
+      </>
+    ) : (
+      <>
+        {after}: in state <StateName name={runtime.state} className="font-semibold text-[var(--ink)]" />, reading{" "}
+        <b className="text-[var(--ink)]">{symbol}</b>.{" "}
+        {move ? (
+          <>
+            Next,{" "}
+            <span className="whitespace-nowrap">
+              δ(<StateName name={runtime.state} />, {symbol}) = (<StateName name={move.nextState} />,{" "}
+              {move.write}, {move.move}).
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="whitespace-nowrap">
+              δ(<StateName name={runtime.state} />, {symbol})
+            </span>{" "}
+            is undefined, so the next step rejects.
+          </>
+        )}
+      </>
+    );
+  }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-3 sm:p-4 bg-gray-50 dark:bg-gray-900">
-      <div className="w-full max-w-3xl shadow-xl rounded-2xl p-5 sm:p-8 space-y-6 bg-white dark:bg-gray-800">
-        <div className="flex flex-wrap justify-between items-center gap-3">
-          <h1 className="text-2xl sm:text-3xl font-bold text-indigo-600 dark:text-indigo-400">
-            🧮 Turing Machine Simulator
-          </h1>
-          <button
-            type="button"
-            onClick={editMachine}
-            className="px-4 py-2 text-white rounded-lg text-sm cursor-pointer bg-indigo-600 hover:bg-indigo-700 transition-colors"
-          >
-            Edit Machine
-          </button>
-        </div>
+    <div className="min-h-dvh">
+      <TopBar view="simulator" onSelect={(v: View) => v === "builder" && editMachine()} />
+
+      <main className="measure pt-10 sm:pt-14">
+        <h1 className="text-[1.85rem] sm:text-[2.15rem] leading-tight font-semibold text-balance break-words">
+          {title}
+        </h1>
+        {lede && <p className="mt-2 max-w-[62ch] text-[var(--ink-soft)] text-pretty">{lede}</p>}
+        {tmSpec && (
+          <p className="mt-3 text-pretty">
+            <i>M</i> = (<i>Q</i>, Σ, Γ, δ, <i>q</i>
+            <sub>0</sub>, <i>q</i>
+            <sub>accept</sub>, <i>q</i>
+            <sub>reject</sub>), where{" "}
+            <span className="inline-block">
+              <i>Q</i> = <StateSet names={tmSpec.Q} />,
+            </span>{" "}
+            <span className="inline-block">Σ = {setOf(tmSpec.Sigma)},</span>{" "}
+            <span className="inline-block">Γ = {setOf(tmSpec.Gamma)}.</span>
+          </p>
+        )}
 
         {/* Input */}
-        <div className="flex flex-col items-center gap-4">
-          <div className="flex flex-col items-center gap-2 w-full">
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <label className="flex items-center gap-3">
+            <span>
+              Input <i>w</i> =
+            </span>
             <input
               type="text"
               value={input}
               onChange={(e) => handleInputChange(e.target.value)}
-              aria-label="Input string"
               aria-invalid={inputError ? true : undefined}
               aria-describedby={inputError ? "input-error" : undefined}
               autoCapitalize="off"
               autoCorrect="off"
               autoComplete="off"
               spellCheck={false}
-              className={`px-4 py-2 border rounded-lg w-full max-w-64 text-center focus:outline-none focus:ring-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 ${
-                inputError
-                  ? "border-red-500 focus:ring-red-500"
-                  : "border-gray-500 focus:ring-indigo-500"
-              }`}
-              placeholder="Enter input (e.g., 101)"
+              className="field field-upright w-56 max-w-[60vw] text-[1.25rem] tracking-wide"
+              placeholder="e.g. 1011"
             />
-            {inputError && (
-              <p
-                id="input-error"
-                role="alert"
-                className="max-w-md text-center text-sm break-words text-red-700 dark:text-red-300"
-              >
-                ❌ {inputError}. Remove it or pick a test input.
-              </p>
-            )}
-          </div>
-
-          {/* Random Test Inputs */}
+          </label>
           {randomInputs.length > 0 && (
-            <div className="w-full max-w-2xl">
-              <p className="text-sm text-gray-500 dark:text-gray-400 mb-2 text-center">
-                Test inputs (click to use):
-              </p>
-              <div className="flex flex-wrap justify-center gap-2">
-                {randomInputs.map((testInput, index) => (
-                  <button
-                    type="button"
-                    key={index}
-                    onClick={() => handleInputChange(testInput)}
-                    className="px-3 py-1 text-sm border rounded cursor-pointer border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600"
+            <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[var(--ink-soft)]">
+              <span>Try</span>
+              {randomInputs.map((testInput, index) => (
+                <button
+                  type="button"
+                  key={index}
+                  onClick={() => handleInputChange(testInput)}
+                  className="link tabular"
+                >
+                  {testInput}
+                </button>
+              ))}
+            </p>
+          )}
+        </div>
+        {inputError && (
+          <p id="input-error" role="alert" className="mt-2 break-words text-[var(--pencil)]">
+            {inputError}. Remove it, or pick one of the inputs to try.
+          </p>
+        )}
+
+        {/* The tape, as a figure */}
+        <figure className="rule-top rule-bottom mt-8 pb-5">
+          {runtime ? (
+            // Outer strip scrolls; the inner row is centred only while it
+            // fits (w-max + mx-auto), so a long tape starts at its first cell.
+            <div
+              ref={tapeRef}
+              className="tape-strip relative overflow-x-auto pt-14 pb-3"
+              role="group"
+              aria-label={`Tape: ${runtime.tape.length} cells, head at cell ${runtime.head + 1} in state ${runtime.state}`}
+              style={{ "--head-glide": `${Math.min(180, Math.round(runSpeed * 0.6))}ms` } as React.CSSProperties}
+            >
+              {/* The head, as the book draws it: the state above a caret. */}
+              <div
+                ref={headFlagRef}
+                aria-hidden="true"
+                className="head-glide absolute top-3 left-0 text-[1.25rem] leading-none italic font-semibold whitespace-pre text-[var(--pencil)]"
+              >
+                <StateName name={runtime.state} />
+              </div>
+              <div
+                ref={headPointerRef}
+                aria-hidden="true"
+                className="head-glide absolute top-[2.6rem] left-0 size-0 border-x-[7px] border-x-transparent border-t-[8px] border-t-[var(--pencil)]"
+              />
+              <div className="flex w-max mx-auto px-1">
+                {runtime.tape.map((c, i) => (
+                  <div
+                    key={i}
+                    data-head={i === runtime.head ? "" : undefined}
+                    data-blank={c === runtime.spec.blank ? "" : undefined}
+                    className="tape-cell"
                   >
-                    {testInput}
-                  </button>
+                    {c}
+                  </div>
                 ))}
               </div>
             </div>
+          ) : (
+            <p className="py-12 text-center text-[var(--ink-soft)]">
+              No tape yet. Enter an input made of symbols from Σ.
+            </p>
           )}
-        </div>
-
-        {/* Tape */}
-        {runtime && (
-          // Outer strip scrolls; the inner row is centred only while it fits
-          // (w-max + mx-auto), so a long tape starts at its first cell
-          // instead of being clipped on the left.
-          <div
-            ref={tapeRef}
-            className="relative overflow-x-auto pt-12 pb-4"
-            role="group"
-            aria-label={`Tape: ${runtime.tape.length} cells, head at cell ${runtime.head + 1} in state ${runtime.state}`}
-            style={{ "--head-glide": `${Math.min(180, Math.round(runSpeed * 0.6))}ms` } as React.CSSProperties}
-          >
-            {/* The read/write head, drawn as in the textbook: a flag
-                naming the current state, pointing down at the cell. */}
-            <div
-              ref={headFlagRef}
-              aria-hidden="true"
-              className="head-glide absolute top-2 left-0 px-2.5 h-7 flex items-center rounded-sm text-base font-bold whitespace-pre"
-              style={{ backgroundColor: "var(--head-flag)", color: "var(--head-ink)" }}
-            >
-              {runtime.state}
-            </div>
-            <div
-              ref={headPointerRef}
-              aria-hidden="true"
-              className="head-glide absolute top-9 left-0 size-0 border-x-[7px] border-x-transparent border-t-[7px]"
-              style={{ borderTopColor: "var(--head-flag)" }}
-            />
-            <div className="flex gap-1 w-max mx-auto px-1">
-              {runtime.tape.map((c, i) => (
-                <div
-                  key={i}
-                  data-head={i === runtime.head ? "" : undefined}
-                  // min-w, not w: a multi-character symbol widens its cell
-                  // instead of spilling into the neighbours.
-                  className="min-w-12 h-12 px-1 shrink-0 border-2 flex items-center justify-center font-bold text-xl whitespace-pre"
-                  style={
-                    {
-                      backgroundColor:
-                        i === runtime.head
-                          ? "var(--tape-active)"
-                          : "var(--tape-bg)",
-                      borderColor:
-                        i === runtime.head
-                          ? "var(--tape-border)"
-                          : "var(--border-color)",
-                      color: "var(--text-primary)",
-                      // Head cell: a 4px amber edge (border + outline, so
-                      // the cell keeps its size and the row never shifts).
-                      outline:
-                        i === runtime.head
-                          ? "2px solid var(--tape-border)"
-                          : undefined,
-                    } as React.CSSProperties
-                  }
-                >
-                  {c}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Speed Control */}
-        <div className="flex flex-col items-center gap-3">
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
-            <label
-              htmlFor="run-speed"
-              className="text-sm font-medium text-gray-700 dark:text-gray-300"
-            >
-              Speed:
-            </label>
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-gray-500 dark:text-gray-400" aria-hidden="true">
-                Fast
-              </span>
-              <input
-                id="run-speed"
-                type="range"
-                min={MIN_SPEED}
-                max={MAX_SPEED}
-                step="50"
-                value={runSpeed}
-                onChange={(e) => setRunSpeed(Number(e.target.value))}
-                aria-valuetext={`${runSpeed} milliseconds per step`}
-                className="w-32 h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer slider"
-                style={{
-                  background: `linear-gradient(to right, var(--run-color) 0%, var(--run-color) ${speedPercent}%, var(--border-color) ${speedPercent}%, var(--border-color) 100%)`,
-                }}
-              />
-              <span className="text-xs text-gray-500 dark:text-gray-400" aria-hidden="true">
-                Slow
-              </span>
-            </div>
-            <span className="text-sm text-gray-600 dark:text-gray-400 min-w-[60px] tabular-nums">
-              {runSpeed}ms
-            </span>
-          </div>
-        </div>
+          {caption && (
+            <figcaption className="mx-auto max-w-[80ch] text-center text-[var(--ink-soft)] text-pretty break-words">
+              {caption}
+            </figcaption>
+          )}
+        </figure>
 
         {/* Controls */}
-        <div className="flex flex-wrap justify-center gap-3">
-          <button
-            type="button"
-            className="px-4 py-2 text-white rounded-lg cursor-pointer bg-green-700 enabled:hover:bg-green-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            onClick={stepSimulation}
-            disabled={!runtime || isRunning || halted}
-          >
-            Step
-          </button>
-          <button
-            type="button"
-            className="px-4 py-2 text-white rounded-lg cursor-pointer bg-blue-600 enabled:hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            onClick={runSimulation}
-            disabled={!runtime || isRunning || halted}
-          >
-            Run
-          </button>
-          {isRunning && (
+        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              className="px-4 py-2 text-white rounded-lg cursor-pointer bg-red-600 hover:bg-red-700 transition-colors"
-              onClick={stopSimulation}
+              className="btn"
+              onClick={stepSimulation}
+              disabled={!runtime || isRunning || halted}
             >
-              Stop
+              Step
             </button>
-          )}
-          {runtime && !isRunning && (
+            {isRunning ? (
+              <button type="button" className="btn btn-stop min-w-[5.5rem]" onClick={stopSimulation}>
+                Stop
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-primary min-w-[5.5rem]"
+                onClick={runSimulation}
+                disabled={!runtime || halted}
+              >
+                Run
+              </button>
+            )}
             <button
               type="button"
-              className="px-4 py-2 rounded-lg cursor-pointer border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 enabled:hover:bg-gray-50 dark:enabled:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn"
               onClick={resetSimulation}
-              disabled={runtime.steps === 0}
+              disabled={!runtime || isRunning || runtime.steps === 0}
             >
               Reset
             </button>
-          )}
-        </div>
-
-        {/* State info */}
-        {runtime && (
-          <div
-            className="text-center font-medium break-words"
-            style={{ color: "var(--text-secondary)" }}
-          >
-            Current State:{" "}
-            <span
-              className="font-bold"
-              style={{ color: "var(--text-primary)" }}
-            >
-              {runtime.state}
-            </span>{" "}
-            • Steps:{" "}
-            <span
-              className="font-bold tabular-nums"
-              style={{ color: "var(--text-primary)" }}
-            >
-              {runtime.steps.toLocaleString()}
-            </span>
           </div>
-        )}
-
-        {/* Status Message: always mounted so updates are announced */}
-        <div role="status" aria-live="polite">
-          {statusMessage && (
-            <div
-              className="text-center p-3 rounded-lg border break-words"
-              style={{
-                backgroundColor: "var(--bg-secondary)",
-                borderColor: "var(--border-color)",
-                color: "var(--text-primary)",
-              }}
-            >
-              {statusMessage}
-            </div>
-          )}
+          <div className="flex items-center gap-3 sm:ms-auto">
+            <label htmlFor="run-speed">Speed</label>
+            <span className="caption" aria-hidden="true">fast</span>
+            <input
+              id="run-speed"
+              type="range"
+              min={MIN_SPEED}
+              max={MAX_SPEED}
+              step="50"
+              value={runSpeed}
+              onChange={(e) => setRunSpeed(Number(e.target.value))}
+              aria-valuetext={`${runSpeed} milliseconds per step`}
+              className="speed w-32"
+            />
+            <span className="caption" aria-hidden="true">slow</span>
+            <span className="tabular w-16 text-[var(--ink-soft)]">{runSpeed} ms</span>
+          </div>
         </div>
+
+        {/* Status: always mounted so updates are announced */}
+        <p
+          role="status"
+          aria-live="polite"
+          className={`mt-5 min-h-[1.55em] break-words ${
+            status?.tone === "accepted"
+              ? "font-semibold text-[var(--accepted)]"
+              : status?.tone === "rejected"
+                ? "font-semibold text-[var(--pencil)]"
+                : "text-[var(--ink-soft)]"
+          }`}
+        >
+          {status?.text}
+        </p>
 
         <PromotionSection />
-      </div>
+      </main>
     </div>
   );
 }

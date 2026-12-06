@@ -12,10 +12,18 @@ export const STORAGE_KEY = "turingMachineSpec";
 // quota exceeded), so every call here is guarded and reports instead of
 // throwing.
 
-/** Returns false when the browser refused to store the machine. */
-export function saveTuringMachineSpec(spec: TuringMachineSpec): boolean {
+export interface StoredMetadata {
+  name: string;
+  description: string;
+}
+
+/**
+ * Returns false when the browser refused to store the machine. The name and
+ * description ride along in the file format's optional metadata.
+ */
+export function saveTuringMachineSpec(spec: TuringMachineSpec, metadata?: StoredMetadata): boolean {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(specToJson(spec)));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...specToJson(spec), metadata }));
     return true;
   } catch (error) {
     console.error("Failed to save Turing Machine spec:", error);
@@ -23,7 +31,11 @@ export function saveTuringMachineSpec(spec: TuringMachineSpec): boolean {
   }
 }
 
-export function getTuringMachineSpec(): TuringMachineSpec | null {
+/** The last built machine with its name and description, if stored. */
+export function getStoredMachine(): {
+  spec: TuringMachineSpec;
+  metadata: Partial<StoredMetadata> | null;
+} | null {
   let stored: string | null;
   try {
     stored = localStorage.getItem(STORAGE_KEY);
@@ -33,11 +45,16 @@ export function getTuringMachineSpec(): TuringMachineSpec | null {
   if (!stored) return null;
 
   try {
-    return formToSpec(parseMachineJson(JSON.parse(stored)).form);
+    const parsed = parseMachineJson(JSON.parse(stored));
+    return { spec: formToSpec(parsed.form), metadata: parsed.metadata };
   } catch (error) {
     console.error("Ignoring unreadable stored Turing Machine spec:", error);
     return null;
   }
+}
+
+export function getTuringMachineSpec(): TuringMachineSpec | null {
+  return getStoredMachine()?.spec ?? null;
 }
 
 export function clearTuringMachineSpec() {
